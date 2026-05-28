@@ -1,0 +1,35 @@
+# Normaliza quebras de linha entre Windows e Linux.
+# Padrão: tudo armazenado como LF no repositório.
+* text=auto eol=lf
+
+# Texto explícito (LF garantido)
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+
+# Shell scripts: LF obrigatório (Linux)
+*.sh text eol=lf
+
+# Binários (não normalizar)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.zip binary
+*.tar binary
+*.gz binary
+*.db binary
+*.sqlite binary
+*.sqlite3 binary
