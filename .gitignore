@@ -1,0 +1,99 @@
+# ============================================
+# Spectro Bot — .gitignore
+# ============================================
+# Lista de arquivos e pastas que o Git deve IGNORAR.
+# Tudo que está aqui nunca vai parar no repositório no GitHub.
+
+# ---- Node.js ----
+# A pasta node_modules pode chegar a centenas de MB e é gerada
+# automaticamente quando alguém roda `npm install`. Nunca se commita.
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---- Saída de build ----
+# Arquivos gerados quando compilamos TypeScript para JavaScript.
+# São derivados do código-fonte, não precisam ser versionados.
+dist/
+build/
+*.tsbuildinfo
+.tsbuildinfo
+
+# ---- Variáveis de ambiente / segredos ----
+# CRÍTICO: o `.env` contém JIDs reais de donos/admins e outros segredos.
+# Nunca pode parar no GitHub, mesmo no repositório privado.
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+# Exceção: o `.env.example` (template com placeholders) DEVE ser commitado
+# para que qualquer dev novo saiba quais variáveis preencher.
+!.env.example
+
+# ---- Sessão Baileys (CRÍTICO) ----
+# Pasta com as chaves criptográficas da conexão WhatsApp.
+# Se essa pasta vazar, equivale a comprometer o número inteiro:
+# o atacante consegue mandar/ler mensagens como se fosse o bot.
+auth/
+auth_info*/
+baileys_auth_info/
+*.session
+
+# ---- Banco de dados local ----
+# O SQLite mora em `data/`. Contém audit log, conteúdo administrativo,
+# eventualmente JIDs de membros — não vai para o GitHub.
+data/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# ---- Logs ----
+# Logs operacionais ficam em `logs/`. Rotativos, expiram em 90 dias.
+logs/
+*.log
+
+# ---- Cobertura de testes ----
+coverage/
+.nyc_output/
+*.lcov
+
+# ---- Material de referência ----
+# O código-fonte da Baileys serve só como consulta local.
+# Não pertence ao projeto e não vai para o repositório.
+reference/
+Baileys-master/
+Baileys-master.zip
+
+# ---- Backups locais ----
+*.bak
+*.backup
+*.old
+
+# ---- Sistema operacional ----
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+# Linux
+*~
+
+# ---- Editor / IDE ----
+# VS Code: ignora configurações pessoais, mantém só recomendações compartilhadas
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+# JetBrains (IntelliJ, WebStorm, etc.)
+.idea/
+*.iml
+# Vim
+*.swp
+*.swo
