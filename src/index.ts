@@ -1,31 +1,34 @@
 /**
  * Spectro Bot — Entry point.
  *
- * Sequência de inicialização:
- *   1. Carregar e validar variáveis de ambiente (.env via Zod)
- *   2. Criar o cliente WhatsApp (BaileysClient)
- *   3. Registrar handler de mensagens (por enquanto só loga — Fase 2 trará comandos)
- *   4. Conectar ao WhatsApp (QR ou código de pareamento)
- *   5. Aguardar mensagens indefinidamente
+ * Sequencia de inicializacao:
+ *   1. Validar variaveis de ambiente (.env via Zod)
+ *   2. Inicializar banco de dados (SQLite + migrations automaticas)
+ *   3. Criar o cliente WhatsApp (BaileysClient)
+ *   4. Criar o roteador de comandos e registrar handlers
+ *   5. Conectar ao WhatsApp
  *   6. Shutdown gracioso em SIGINT / SIGTERM
  */
 
-// env.ts DEVE ser importado antes de qualquer outro módulo próprio,
-// pois ele carrega o .env e valida tudo antes de prosseguir.
+// env.ts DEVE ser o primeiro import — carrega o .env e valida tudo
 import { env } from './config/env.js'
 
 import { logger } from './core/logger.js'
 import { BaileysClient } from './core/baileys/baileysClient.js'
-import type { IncomingMessage } from './core/waClient.js'
+import { Router } from './core/router.js'
+import { handleGrupo } from './modules/groups/commands/grupo.js'
+import { handlePing } from './modules/core/commands/ping.js'
+
+// Importar o db inicializa o banco e roda migrations automaticamente
+import './db/index.js'
 
 const VERSION = '0.1.0'
 
 async function main(): Promise<void> {
   logger.info(`Spectro Bot v${VERSION} iniciando...`)
-  logger.debug({ env: { ...env, BOT_OWNERS: '[REDACTED]' } }, 'Configuração carregada')
 
   // -------------------------------------------------------------------------
-  // Instanciar o cliente WhatsApp
+  // Cliente WhatsApp
   // -------------------------------------------------------------------------
 
   const client = new BaileysClient({
@@ -35,25 +38,25 @@ async function main(): Promise<void> {
   })
 
   // -------------------------------------------------------------------------
-  // Handler de mensagens (Fase 1: apenas loga. Fase 2: roteador de comandos)
+  // Roteador de comandos
+  //
+  // Cada comando sera registrado aqui. Por enquanto, os modulos serao
+  // adicionados nas proximas fases. O router fica pronto para receber.
   // -------------------------------------------------------------------------
 
-  client.onMessage(async (msg: IncomingMessage) => {
-    if (!msg.key) return // mensagem malformada — ignorar
+  const router = new Router(logger)
 
-    const jid = msg.key.remoteJid ?? 'desconhecido'
-    const from = msg.key.participant ?? msg.key.remoteJid ?? 'desconhecido'
+  // Comandos de grupo
+  router.register('grupo', handleGrupo)
 
-    // Extrai o texto da mensagem (suporta texto simples e texto extendido)
-    const text =
-      msg.message?.conversation ??
-      msg.message?.extendedTextMessage?.text ??
-      '[mídia ou tipo não-texto]'
+  // Comandos do core
+  router.register('ping', handlePing)
 
-    // Em produção, JIDs aparecem mascarados nos logs (segurança LGPD).
-    // Por enquanto em dev, logamos completo para debug.
-    logger.info({ jid, from, text }, '📨 Mensagem recebida')
-  })
+  // -------------------------------------------------------------------------
+  // Handler de mensagens — passa tudo pelo router
+  // -------------------------------------------------------------------------
+
+  client.onMessage((msg) => router.handle(msg, client))
 
   // -------------------------------------------------------------------------
   // Shutdown gracioso
@@ -62,7 +65,7 @@ async function main(): Promise<void> {
   const shutdown = async (signal: string): Promise<void> => {
     logger.info(`Sinal ${signal} recebido — encerrando...`)
     await client.disconnect()
-    logger.info('Bot encerrado com sucesso. Até logo!')
+    logger.info('Bot encerrado. Ate logo!')
     process.exit(0)
   }
 
@@ -73,19 +76,19 @@ async function main(): Promise<void> {
   // Conectar
   // -------------------------------------------------------------------------
 
-  logger.info('Iniciando conexão com o WhatsApp...')
+  logger.info('Iniciando conexao com o WhatsApp...')
 
   try {
     await client.connect()
-    logger.info('✅ Bot online e pronto para receber mensagens.')
-    logger.info('   Pressione Ctrl+C para encerrar.')
+    logger.info('Bot online e pronto para receber comandos.')
+    logger.info('Pressione Ctrl+C para encerrar.')
   } catch (err) {
-    logger.error({ err }, '❌ Falha ao conectar. Verifique os logs acima.')
+    logger.error({ err }, 'Falha ao conectar. Verifique os logs acima.')
     process.exit(1)
   }
 }
 
 main().catch((err: unknown) => {
-  logger.error({ err }, 'Erro fatal não tratado')
+  logger.error({ err }, 'Erro fatal nao tratado')
   process.exit(1)
 })
