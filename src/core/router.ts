@@ -129,7 +129,7 @@ export class Router {
     const senderPhone = await client.resolvePhoneAsync(groupJid, senderJid)
 
     const senderIsOwner = isOwner(senderPhone || senderJid)
-    const isGroupCommand = command === 'grupo'
+    const isGroupCommand = command === 'group'
 
     const groupRow = db.select().from(groups).where(eq(groups.jid, groupJid)).all()
     const groupEnabled = groupRow[0]?.enabled ?? false

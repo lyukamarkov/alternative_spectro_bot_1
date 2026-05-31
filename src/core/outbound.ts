@@ -1,21 +1,21 @@
 /**
- * Fila de envio de mensagens — src/core/outbound.ts
+ * Fila de envio de mensagens -- src/core/outbound.ts
  *
- * REGRA FUNDAMENTAL: nenhum lugar do código envia mensagens diretamente
- * pela Baileys. Todo envio passa por aqui, sem exceção.
+ * REGRA FUNDAMENTAL: nenhum lugar do codigo envia mensagens diretamente
+ * pela Baileys. Todo envio passa por aqui, sem excecao.
  *
- * Por quê? Três razões de segurança:
+ * Por que? Tres razoes de seguranca:
  *
- * 1. ANTI-BAN: O WhatsApp detecta envios robóticos por padrão metronômico
+ * 1. ANTI-BAN: O WhatsApp detecta envios roboticos por padrao metronomico
  *    (mesmos intervalos entre mensagens). O jitter aleatoriza o tempo entre
  *    envios para imitar comportamento humano.
  *
- * 2. SERIALIZAÇÃO: Nunca enviamos duas mensagens em paralelo. A fila garante
- *    que cada envio espera o anterior terminar. Rajadas de mensagens simultâneas
- *    são um dos gatilhos de ban.
+ * 2. SERIALIZACAO: Nunca enviamos duas mensagens em paralelo. A fila garante
+ *    que cada envio espera o anterior terminar. Rajadas de mensagens simultaneas
+ *    sao um dos gatilhos de ban.
  *
- * 3. PRESENÇA: Antes de cada mensagem, simulamos "digitando..." por um tempo
- *    aleatório. Para o WhatsApp, o bot parece um humano digitando.
+ * 3. PRESENCA: Antes de cada mensagem, simulamos "digitando..." por um tempo
+ *    aleatorio. Para o WhatsApp, o bot parece um humano digitando.
  */
 
 import type { Logger } from 'pino'
@@ -27,9 +27,9 @@ import { env } from '../config/env.js'
 // ---------------------------------------------------------------------------
 
 /**
- * Interface mínima do socket que precisamos para enviar mensagens.
- * Não importamos WASocket diretamente — isso mantém o outbound.ts
- * independente da Baileys e fácil de testar com mocks.
+ * Interface minima do socket que precisamos para enviar mensagens.
+ * Nao importamos WASocket diretamente -- isso mantem o outbound.ts
+ * independente da Baileys e facil de testar com mocks.
  */
 export interface SendableSocket {
   sendPresenceUpdate(
@@ -38,15 +38,15 @@ export interface SendableSocket {
   ): Promise<void>
   sendMessage(
     jid: string,
-    content: { text: string }
+    content: { text: string; mentions?: string[] }
   ): Promise<unknown>
 }
 
 // ---------------------------------------------------------------------------
-// Utilitários
+// Utilitarios
 // ---------------------------------------------------------------------------
 
-/** Retorna um número inteiro aleatório entre min e max (inclusive) */
+/** Retorna um numero inteiro aleatorio entre min e max (inclusive) */
 function randomBetween(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min
 }
@@ -56,9 +56,9 @@ function sleep(ms: number): Promise<void> {
 }
 
 /**
- * Verifica se o horário atual (no fuso configurado) está dentro
- * da janela permitida para envios automáticos.
- * Usado para jobs agendados — respostas a comandos nunca são bloqueadas.
+ * Verifica se o horario atual (no fuso configurado) esta dentro
+ * da janela permitida para envios automaticos.
+ * Usado para jobs agendados -- respostas a comandos nunca sao bloqueadas.
  */
 function isWithinActiveHours(): boolean {
   const now = new Date()
@@ -82,9 +82,9 @@ export class OutboundQueue {
   private readonly logger: Logger
 
   /**
-   * A fila é uma corrente de Promises.
-   * Cada envio é encadeado ao anterior: só começa quando o anterior termina.
-   * Isso garante serialização sem precisar de locks ou semáforos.
+   * A fila e uma corrente de Promises.
+   * Cada envio e encadeado ao anterior: so comeca quando o anterior termina.
+   * Isso garante serializacao sem precisar de locks ou semaforos.
    */
   private queue: Promise<void> = Promise.resolve()
 
@@ -93,13 +93,7 @@ export class OutboundQueue {
   }
 
   /**
-   * Envia uma mensagem de texto para um JID.
-   *
-   * @param sock    - Socket Baileys ativo
-   * @param jid     - Destinatário (grupo ou contato)
-   * @param text    - Texto a enviar
-   * @param automated - Se true, respeita a janela horária. Se false (padrão),
-   *                    envia imediatamente (respostas a comandos)
+   * Envia uma mensagem de texto simples para um JID.
    */
   sendText(
     sock: SendableSocket,
@@ -107,8 +101,21 @@ export class OutboundQueue {
     text: string,
     automated = false
   ): void {
-    // Encadeia na fila — não aguardamos o retorno (fire-and-forget seguro)
-    this.queue = this.queue.then(() => this.execute(sock, jid, text, automated))
+    this.queue = this.queue.then(() => this.execute(sock, jid, text, undefined, automated))
+  }
+
+  /**
+   * Envia uma mensagem de texto com mencoes (@mention).
+   * O texto deve conter "@{phone}" e mentions deve incluir o JID completo.
+   */
+  sendMention(
+    sock: SendableSocket,
+    jid: string,
+    text: string,
+    mentions: string[],
+    automated = false
+  ): void {
+    this.queue = this.queue.then(() => this.execute(sock, jid, text, mentions, automated))
   }
 
   // -------------------------------------------------------------------------
@@ -119,19 +126,20 @@ export class OutboundQueue {
     sock: SendableSocket,
     jid: string,
     text: string,
+    mentions: string[] | undefined,
     automated: boolean
   ): Promise<void> {
     try {
-      // Envios automáticos (jobs) são bloqueados fora da janela horária
+      // Envios automaticos (jobs) sao bloqueados fora da janela horaria
       if (automated && !isWithinActiveHours()) {
         this.logger.debug(
           { jid },
-          'Envio automático ignorado: fora da janela horária'
+          'Envio automatico ignorado: fora da janela horaria'
         )
         return
       }
 
-      // Passo 1: simula "digitando..." por um tempo aleatório
+      // Passo 1: simula "digitando..." por um tempo aleatorio
       const composingMs = randomBetween(
         env.COMPOSING_PRESENCE_MIN_MS,
         env.COMPOSING_PRESENCE_MAX_MS
@@ -140,22 +148,24 @@ export class OutboundQueue {
       await sleep(composingMs)
       await sock.sendPresenceUpdate('paused', jid)
 
-      // Passo 2: envia a mensagem
-      await sock.sendMessage(jid, { text })
+      // Passo 2: envia a mensagem (com ou sem mencoes)
+      const content: { text: string; mentions?: string[] } = { text }
+      if (mentions && mentions.length > 0) content.mentions = mentions
+      await sock.sendMessage(jid, content)
 
       this.logger.debug(
         { jid, preview: text.slice(0, 60) },
         'Mensagem enviada'
       )
 
-      // Passo 3: jitter pós-envio — intervalo aleatório antes do próximo envio
+      // Passo 3: jitter pos-envio -- intervalo aleatorio antes do proximo envio
       const jitterMs = randomBetween(
         env.OUTBOUND_JITTER_MIN_MS,
         env.OUTBOUND_JITTER_MAX_MS
       )
       await sleep(jitterMs)
     } catch (err) {
-      // Nunca deixa um erro travar a fila — loga e continua
+      // Nunca deixa um erro travar a fila -- loga e continua
       this.logger.error({ err, jid }, 'Erro ao enviar mensagem')
     }
   }

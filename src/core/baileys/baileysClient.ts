@@ -1,15 +1,5 @@
 /**
- * Implementação Baileys do cliente WhatsApp — src/core/baileys/baileysClient.ts
- *
- * Esta é a camada que fala com o WhatsApp de verdade. Ela gerencia:
- *   - Pareamento inicial (QR code ou código numérico de 8 dígitos)
- *   - Salvamento da sessão em auth/ (você não precisa parear toda vez)
- *   - Reconexão automática com backoff exponencial (3s, 6s, 12s, ...)
- *   - Distribuição de mensagens recebidas para os handlers registrados
- *
- * O resto do bot nunca importa esta classe diretamente — sempre usa a
- * interface WaClient. Isso nos permite trocar a implementação no futuro
- * sem tocar em nenhum outro arquivo.
+ * Implementacao Baileys do cliente WhatsApp -- src/core/baileys/baileysClient.ts
  */
 
 import { mkdir } from 'node:fs/promises'
@@ -28,26 +18,22 @@ import type { Logger } from 'pino'
 
 import { OutboundQueue } from '../outbound.js'
 import { jidToPhone } from '../permissions.js'
-import type { IncomingMessage, MessageHandler, WaClient } from '../waClient.js'
+import type {
+  IncomingMessage,
+  MessageHandler,
+  ParticipantUpdate,
+  ParticipantUpdateHandler,
+  WaClient,
+} from '../waClient.js'
 
 // ---------------------------------------------------------------------------
 // Tipos internos
 // ---------------------------------------------------------------------------
 
 interface BaileysClientOptions {
-  /** Logger pino já configurado pelo index.ts */
   logger: Logger
-  /** 'qr' exibe QR no terminal; 'code' exibe código numérico de 8 dígitos */
   pairingMethod: 'qr' | 'code'
-  /**
-   * Número do chip do bot — obrigatório quando pairingMethod='code'.
-   * Formato DDI+DDD+número, sem espaços, sem + (ex: 5511999999999).
-   */
   botPhone?: string
-  /**
-   * Pasta onde a sessão Baileys é salva.
-   * Padrão: <raiz do projeto>/auth
-   */
   authDir?: string
 }
 
@@ -70,31 +56,28 @@ export class BaileysClient implements WaClient {
 
   private sock: WASocket | null = null
 
-  /**
-   * Lista de handlers registrados via onMessage().
-   * Cada mensagem recebida é entregue a todos eles, em sequência.
-   */
   private readonly handlers: MessageHandler[] = []
+  private readonly participantHandlers: ParticipantUpdateHandler[] = []
   private readonly outbound: OutboundQueue
 
-  /** Controla se tentamos reconectar ao cair a conexão */
   private shouldReconnect = true
   private reconnectAttempts = 0
-
-  /** Evita pedir o código de pareamento mais de uma vez por sessão */
   private pairingCodeSent = false
 
   /**
-   * Mapa LID -> numero de telefone.
-   * O Baileys 7 usa JIDs no formato @lid em mensagens de grupo.
-   * Este mapa e populado quando os contatos chegam no sync inicial.
+   * Cache LID -> telefone.
+   * Populado no sync de contatos e no fallback de groupMetadata.
    */
   private readonly lidToPhone = new Map<string, string>()
 
-  /** Callbacks da Promise retornada por connect() */
+  /**
+   * Cache JID -> nome de exibicao (pushName).
+   * Populado a medida que mensagens chegam -- usado nas mensagens de adeus.
+   */
+  private readonly pushNameCache = new Map<string, string>()
+
   private connectResolve: (() => void) | null = null
   private connectReject: ((err: Error) => void) | null = null
-  /** Sinaliza que a primeira conexão ainda não foi estabelecida */
   private isFirstConnection = true
 
   constructor(options: BaileysClientOptions) {
@@ -106,17 +89,9 @@ export class BaileysClient implements WaClient {
   }
 
   // -------------------------------------------------------------------------
-  // Interface pública (WaClient)
+  // Interface publica (WaClient)
   // -------------------------------------------------------------------------
 
-  /**
-   * Inicia a conexão com o WhatsApp.
-   *
-   * Na primeira execução: exibe o QR code ou o código numérico para parear.
-   * Nas execuções seguintes: reutiliza a sessão salva em auth/.
-   *
-   * A Promise resolve quando a conexão estiver aberta e pronta para uso.
-   */
   async connect(): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       this.connectResolve = resolve
@@ -125,37 +100,37 @@ export class BaileysClient implements WaClient {
     })
   }
 
-  /**
-   * Registra um handler de mensagens.
-   * Pode ser chamado múltiplas vezes — todos os handlers são executados.
-   */
   onMessage(handler: MessageHandler): void {
     this.handlers.push(handler)
   }
 
-  /**
-   * Envia uma mensagem de texto passando pela fila anti-ban.
-   * Nunca chame sock.sendMessage() diretamente — use sempre este método.
-   */
+  onParticipantUpdate(handler: ParticipantUpdateHandler): void {
+    this.participantHandlers.push(handler)
+  }
+
   sendText(jid: string, text: string, automated = false): void {
     if (!this.sock) {
-      this.logger.warn({ jid }, 'sendText chamado sem conexão ativa — ignorado')
+      this.logger.warn({ jid }, 'sendText chamado sem conexao ativa -- ignorado')
       return
     }
     this.outbound.sendText(this.sock, jid, text, automated)
   }
 
-  /**
-   * Resolve o numero de telefone (sincrono) a partir de qualquer formato de JID.
-   *
-   * - JID padrao (@s.whatsapp.net): extrai o numero direto da string.
-   * - JID em LID (@lid): consulta o cache em memoria. Pode retornar '' se o
-   *   LID ainda nao foi resolvido — nesse caso, use resolvePhoneAsync().
-   */
+  sendMentionText(jid: string, text: string, mentions: string[], automated = false): void {
+    if (!this.sock) {
+      this.logger.warn({ jid }, 'sendMentionText chamado sem conexao ativa -- ignorado')
+      return
+    }
+    this.outbound.sendMention(this.sock, jid, text, mentions, automated)
+  }
+
+  getDisplayName(jid: string): string | undefined {
+    return this.pushNameCache.get(jid)
+  }
+
   resolvePhone(jid: string): string {
     if (!jid) return ''
     if (jid.endsWith('@lid')) {
-      // Tenta com a forma exata e tambem sem sufixo de dispositivo (:NN)
       return (
         this.lidToPhone.get(jid)
         ?? this.lidToPhone.get(jid.replace(/:\d+@lid$/, '@lid'))
@@ -165,26 +140,12 @@ export class BaileysClient implements WaClient {
     return jidToPhone(jid)
   }
 
-  /**
-   * Resolve o telefone para um JID em LID, com fallbacks em camadas:
-   *
-   *   1. Cache em memoria (resolvePhone sincrono)
-   *   2. API nativa do Baileys: signalRepository.lidMapping.getPNForLID()
-   *      — autoridade definitiva, com cache LRU + storage persistente +
-   *      consulta USync aos servidores do WhatsApp.
-   *   3. Fallback via groupMetadata, usando os campos corretos
-   *      (p.lid + p.phoneNumber, e meta.ownerPn).
-   *
-   * Sempre que resolver, popula o cache em memoria para a proxima vez.
-   */
   async resolvePhoneAsync(groupJid: string, senderJid: string): Promise<string> {
-    // (1) Cache rapido ou JID que ja eh @s.whatsapp.net
     const cached = this.resolvePhone(senderJid)
     if (cached) return cached
     if (!this.sock) return ''
     if (!senderJid.endsWith('@lid')) return ''
 
-    // (2) API nativa do Baileys — caminho preferido
     try {
       const pnJid = await this.sock.signalRepository.lidMapping.getPNForLID(senderJid)
       if (pnJid) {
@@ -197,22 +158,18 @@ export class BaileysClient implements WaClient {
     } catch (err) {
       this.logger.warn(
         { err, senderJid },
-        'signalRepository.lidMapping.getPNForLID falhou — usando fallback groupMetadata'
+        'signalRepository.lidMapping.getPNForLID falhou -- usando fallback groupMetadata'
       )
     }
 
-    // (3) Fallback: iterar groupMetadata com os campos corretos
     try {
       const meta = await this.sock.groupMetadata(groupJid)
 
-      // Atalho: o "dono do grupo" ja vem com ownerPn pronto
       if (meta.owner && meta.ownerPn) {
         const ownerPhone = jidToPhone(meta.ownerPn)
         if (ownerPhone) this.cacheLid(meta.owner, ownerPhone)
       }
 
-      // Participantes: usar p.lid + p.phoneNumber (NAO p.id, que em
-      // grupos LID-mode tambem eh o proprio LID)
       for (const p of meta.participants) {
         const lid = p.lid
         const phoneJid = p.phoneNumber
@@ -229,27 +186,13 @@ export class BaileysClient implements WaClient {
     }
   }
 
-  /**
-   * Cacheia uma entrada LID -> telefone tanto com sufixo de dispositivo
-   * quanto sem, para garantir que o lookup acerte em qualquer formato.
-   */
-  private cacheLid(lid: string, phone: string): void {
-    this.lidToPhone.set(lid, phone)
-    const base = lid.replace(/:\d+@lid$/, '@lid')
-    if (base !== lid) this.lidToPhone.set(base, phone)
-  }
-
-  /**
-   * Encerra a conexão de forma limpa.
-   * Deve ser chamado no shutdown do processo (SIGINT / SIGTERM).
-   */
   async disconnect(): Promise<void> {
     this.shouldReconnect = false
     if (this.sock) {
       try {
         await this.sock.logout()
       } catch {
-        // logout pode falhar se já estiver desconectado — ignoramos
+        // logout pode falhar se ja estiver desconectado
       }
       this.sock = null
     }
@@ -257,30 +200,27 @@ export class BaileysClient implements WaClient {
   }
 
   // -------------------------------------------------------------------------
-  // Inicialização do socket
+  // Inicializacao do socket
   // -------------------------------------------------------------------------
 
   private async initSocket(): Promise<void> {
     try {
-      // Garante que a pasta auth/ exista antes de tentar ler as credenciais
       await mkdir(this.authDir, { recursive: true })
 
       const { state, saveCreds } = await useMultiFileAuthState(this.authDir)
 
-      // Busca a versão mais recente do protocolo WA para evitar desconexões
-      // inesperadas por protocolo desatualizado. Usa versão local como fallback.
       let version = DEFAULT_CONNECTION_CONFIG.version
       try {
         const result = await fetchLatestBaileysVersion()
         version = result.version
         this.logger.debug(
           { version: version.join('.') },
-          'Versão do protocolo WA obtida com sucesso'
+          'Versao do protocolo WA obtida com sucesso'
         )
       } catch {
         this.logger.warn(
-          'Não foi possível buscar a versão mais recente do WA. ' +
-          'Usando versão embutida como fallback.'
+          'Nao foi possivel buscar a versao mais recente do WA. ' +
+          'Usando versao embutida como fallback.'
         )
       }
 
@@ -290,37 +230,24 @@ export class BaileysClient implements WaClient {
         logger: this.logger.child({ module: 'baileys-internal' }) as any,
         auth: {
           creds: state.creds,
-          // makeCacheableSignalKeyStore mantém as chaves de sinal em memória
-          // para evitar leituras de disco a cada mensagem recebida
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           keys: makeCacheableSignalKeyStore(state.keys, this.logger as any),
         },
-        // Anti-ban: apresenta o bot como cliente Ubuntu/Chrome legítimo
         browser: Browsers.ubuntu('Chrome'),
-        // printQRInTerminal foi descontinuado — tratamos no connection.update
         printQRInTerminal: false,
-        // Não precisamos de histórico de mensagens antigas no startup
         syncFullHistory: false,
       })
 
-      // ev.process() processa todos os eventos em batch, de forma eficiente
       this.sock.ev.process(async (events) => {
-        // Estado da conexão mudou (conectando / aberto / fechado)
         if (events['connection.update']) {
           await this.handleConnectionUpdate(events['connection.update'])
         }
 
-        // Credenciais atualizadas — salvar imediatamente para não perder a sessão
         if (events['creds.update']) {
           await saveCreds()
         }
 
-        // Contatos sincronizados — populamos o mapa LID->telefone.
-        //
-        // IMPORTANTE: em Baileys 7, contact.id em grupos LID-mode pode ser o
-        // proprio LID. A fonte autoritativa do PN eh contact.phoneNumber.
-        // So caimos para contact.id como ultimo recurso, e apenas se ele
-        // estiver no formato @s.whatsapp.net.
+        // Contatos sincronizados -- popula cache LID->telefone
         if (events['contacts.upsert']) {
           for (const contact of events['contacts.upsert']) {
             const lid = contact.lid
@@ -334,14 +261,35 @@ export class BaileysClient implements WaClient {
           }
         }
 
-        // Novas mensagens recebidas
+        // Mensagens recebidas -- popula cache pushName e despacha handlers
         if (events['messages.upsert']) {
           const { messages, type } = events['messages.upsert']
           if (type === 'notify') {
             for (const msg of messages) {
+              // Captura o nome de exibicao do remetente para o cache de adeus
+              if (msg.key.participant && msg.pushName) {
+                this.pushNameCache.set(msg.key.participant, msg.pushName)
+              }
               await this.dispatchMessage(msg)
             }
           }
+        }
+
+        // Participantes entraram ou saíram de grupos
+        if (events['group-participants.update']) {
+          const ev = events['group-participants.update']
+          const update: ParticipantUpdate = {
+            groupJid: ev.id,
+            // GroupParticipant e um objeto -- preferimos phoneNumber (ja resolvido)
+            // e so caimos para id se phoneNumber nao existir
+            participants: ev.participants.map((p) => {
+              if (typeof p === 'string') return p
+              const gp = p as { id: string; phoneNumber?: string }
+              return gp.phoneNumber ?? gp.id
+            }),
+            action: ev.action as ParticipantUpdate['action'],
+          }
+          await this.dispatchParticipantUpdate(update)
         }
       })
     } catch (err) {
@@ -354,7 +302,7 @@ export class BaileysClient implements WaClient {
   }
 
   // -------------------------------------------------------------------------
-  // Gerenciamento da conexão
+  // Gerenciamento da conexao
   // -------------------------------------------------------------------------
 
   private async handleConnectionUpdate(
@@ -367,19 +315,13 @@ export class BaileysClient implements WaClient {
   ): Promise<void> {
     const { connection, lastDisconnect, qr } = update
 
-    // ------------------------------------------------------------------
-    // Pareamento (só acontece na primeira vez, quando auth/ está vazio)
-    // ------------------------------------------------------------------
     if (qr !== undefined && !this.sock?.authState.creds.registered) {
       await this.handlePairing(qr)
     }
 
-    // ------------------------------------------------------------------
-    // Conexão estabelecida com sucesso
-    // ------------------------------------------------------------------
     if (connection === 'open') {
       this.reconnectAttempts = 0
-      this.logger.info('✅ Conectado ao WhatsApp com sucesso')
+      this.logger.info('Conectado ao WhatsApp com sucesso')
 
       if (this.isFirstConnection) {
         this.isFirstConnection = false
@@ -389,9 +331,6 @@ export class BaileysClient implements WaClient {
       }
     }
 
-    // ------------------------------------------------------------------
-    // Conexão encerrada — decidir se reconecta ou para
-    // ------------------------------------------------------------------
     if (connection === 'close') {
       const statusCode = (
         lastDisconnect?.error as { output?: { statusCode?: number } } | undefined
@@ -402,7 +341,7 @@ export class BaileysClient implements WaClient {
       if (isLoggedOut) {
         this.shouldReconnect = false
         const message =
-          '⚠️  Sessão encerrada (logout). Para reconectar:\n' +
+          'Sessao encerrada (logout). Para reconectar:\n' +
           '    1. Delete a pasta auth/\n' +
           '    2. Reinicie o bot com npm run dev\n' +
           '    3. Pareie novamente'
@@ -410,7 +349,7 @@ export class BaileysClient implements WaClient {
 
         if (this.isFirstConnection) {
           this.isFirstConnection = false
-          this.connectReject?.(new Error('WhatsApp logout — sessão inválida'))
+          this.connectReject?.(new Error('WhatsApp logout -- sessao invalida'))
           this.connectResolve = null
           this.connectReject = null
         }
@@ -419,16 +358,15 @@ export class BaileysClient implements WaClient {
 
       if (this.shouldReconnect && this.reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
         this.reconnectAttempts++
-        // Backoff exponencial: 3s, 6s, 12s, 24s, 48s
         const delayMs = BASE_RECONNECT_DELAY_MS * Math.pow(2, this.reconnectAttempts - 1)
         this.logger.warn(
-          `Conexão encerrada (código ${statusCode ?? '?'}). ` +
+          `Conexao encerrada (codigo ${statusCode ?? '?'}). ` +
           `Reconectando em ${delayMs / 1_000}s ` +
           `(tentativa ${this.reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})...`
         )
         setTimeout(() => void this.initSocket(), delayMs)
       } else if (this.shouldReconnect) {
-        const message = `Não foi possível reconectar após ${MAX_RECONNECT_ATTEMPTS} tentativas. Reinicie o bot.`
+        const message = `Nao foi possivel reconectar apos ${MAX_RECONNECT_ATTEMPTS} tentativas. Reinicie o bot.`
         this.logger.error(message)
 
         if (this.isFirstConnection) {
@@ -450,44 +388,38 @@ export class BaileysClient implements WaClient {
 
     if (this.pairingMethod === 'code') {
       if (!this.botPhone) {
-        this.logger.error('BOT_PHONE não definido — não é possível solicitar código de pareamento')
+        this.logger.error('BOT_PHONE nao definido -- nao e possivel solicitar codigo de pareamento')
         return
       }
 
       this.pairingCodeSent = true
 
       try {
-        // Aguarda 2 segundos antes de solicitar — o socket precisa estar pronto
         await sleep(2_000)
         const code = await this.sock!.requestPairingCode(this.botPhone)
-
-        // Formata como XXXX-XXXX para facilitar a leitura
         const formatted = code.match(/.{1,4}/g)?.join('-') ?? code
 
-        // Exibe o código de forma bem visível no terminal
-        this.logger.info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
-        this.logger.info(`  🔑  Código de pareamento: ${formatted}`)
-        this.logger.info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
-        this.logger.info(`  No WhatsApp do número ${this.botPhone}:`)
-        this.logger.info('  Configurações → Dispositivos vinculados')
-        this.logger.info('  → Vincular com número de telefone')
-        this.logger.info('  → Digite o código acima')
-        this.logger.info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
+        this.logger.info('--------------------------------------------')
+        this.logger.info(`  Codigo de pareamento: ${formatted}`)
+        this.logger.info('--------------------------------------------')
+        this.logger.info(`  No WhatsApp do numero ${this.botPhone}:`)
+        this.logger.info('  Configuracoes -> Dispositivos vinculados')
+        this.logger.info('  -> Vincular com numero de telefone')
+        this.logger.info('  -> Digite o codigo acima')
+        this.logger.info('--------------------------------------------')
         this.logger.info('  Aguardando pareamento...')
       } catch (err) {
-        this.pairingCodeSent = false // permite tentar novamente se o QR renovar
+        this.pairingCodeSent = false
         this.logger.error({ err }, 'Falha ao solicitar codigo de pareamento')
       }
     } else {
-      // Metodo QR: exibir no terminal
       this.logger.info('QR de pareamento recebido.')
       this.logger.info(`QR data: ${qr}`)
-      this.logger.info('Dica: mude para PAIRING_METHOD=code no .env para um fluxo mais simples.')
     }
   }
 
   // -------------------------------------------------------------------------
-  // Distribuicao de mensagens
+  // Despacho de eventos
   // -------------------------------------------------------------------------
 
   private async dispatchMessage(msg: IncomingMessage): Promise<void> {
@@ -498,6 +430,26 @@ export class BaileysClient implements WaClient {
         this.logger.error({ err }, 'Erro nao tratado em handler de mensagem')
       }
     }
+  }
+
+  private async dispatchParticipantUpdate(update: ParticipantUpdate): Promise<void> {
+    for (const handler of this.participantHandlers) {
+      try {
+        await handler(update)
+      } catch (err) {
+        this.logger.error({ err, update }, 'Erro nao tratado em handler de participante')
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Utilitarios privados
+  // -------------------------------------------------------------------------
+
+  private cacheLid(lid: string, phone: string): void {
+    this.lidToPhone.set(lid, phone)
+    const base = lid.replace(/:\d+@lid$/, '@lid')
+    if (base !== lid) this.lidToPhone.set(base, phone)
   }
 }
 

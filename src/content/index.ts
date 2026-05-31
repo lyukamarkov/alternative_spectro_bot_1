@@ -33,8 +33,8 @@ export function parseLang(arg?: string): Lang | null {
 export const START =
   `*Spectro Bot*\n\n` +
   `For the menu in English, type *${env.BOT_PREFIX}menu us*\n` +
-  `Para el menu en espanol, escribe *${env.BOT_PREFIX}menu es*\n` +
-  `Para o menu em portugues, digite *${env.BOT_PREFIX}menu br*`
+  `Para el menú en español, escribe *${env.BOT_PREFIX}menu es*\n` +
+  `Para o menu em português, digite *${env.BOT_PREFIX}menu br*`
 
 // ---------------------------------------------------------------------------
 // Conteudo por idioma
@@ -47,6 +47,36 @@ export const CONTENT: Record<Lang, {
   links: string
   playlist: string
   labelrules: string
+  releases: { header: string; empty: string }
+  ranking: { header: string; empty: string }
+  levels: string
+  roles: string
+  help: string
+  adminHelp: string
+  feedback: {
+    langSet: string
+    releaseAdded: string
+    releaseNotFound: string
+    releaseDeleted: string
+    releasesCleared: string
+    releasesClearNone: string
+    artistAdded: string
+    artistUpdated: string
+    artistNotFound: string
+    artistDeleted: string
+    langAlready: string
+    langNoPermission: string
+    groupOn: string
+    groupOnAlready: string
+    groupOff: string
+    groupOffAlready: string
+    welcomeOn: string
+    welcomeOff: string
+    welcomeOnAlready: string
+    welcomeOffAlready: string
+    welcomeNoPermission: string
+    welcomeMsg: string
+  }
 }> = {
 
   // -------------------------------------------------------------------------
@@ -60,7 +90,12 @@ export const CONTENT: Record<Lang, {
       `*${env.BOT_PREFIX}links* - Official pages & links\n` +
       `*${env.BOT_PREFIX}playlist* - Official Spotify playlist\n` +
       `*${env.BOT_PREFIX}labelrules* - Label contract rules\n` +
-      `*${env.BOT_PREFIX}ping* - Check if bot is online`,
+      `*${env.BOT_PREFIX}releases* - Upcoming releases calendar\n`
+      + `*${env.BOT_PREFIX}ranking* - Artist ranking\n`
+      + `*${env.BOT_PREFIX}levels* - XP levels system\n`
+      + `*${env.BOT_PREFIX}roles* - Roles & hierarchy\n`
+      + `*${env.BOT_PREFIX}help* - Full command guide\n`
+      + `*${env.BOT_PREFIX}ping* - Check if bot is online`,
 
     about:
       `*Ruz Records*\n\n` +
@@ -106,14 +141,107 @@ export const CONTENT: Record<Lang, {
       `_Follow and stream to support the movement._`,
 
 
+    releases: {
+      header: '*Upcoming Releases - Ruz Records*',
+      empty:  'No upcoming releases scheduled.',
+    },
+
+    ranking: {
+      header: '*Artist Ranking - Ruz Records*',
+      empty:  'No artists in the ranking yet.',
+    },
+
+    levels:
+      `*Ruz Records & PhonkList - XP Levels*\n\n`
+      + `Earn XP by being active in our Discord voice channels.\n`
+      + `You earn *6 XP per minute* while unmuted in a voice channel.\n\n`
+      + `*Level Milestones*\n`
+      + `Lv. 1   - Apprentice\n`
+      + `Lv. 10  - Aspirant\n`
+      + `Lv. 20  - Rare\n`
+      + `Lv. 30  - Epic\n`
+      + `Lv. 40  - Pro\n`
+      + `Lv. 50  - Elite\n`
+      + `Lv. 60  - Mythic\n`
+      + `Lv. 70  - Ascended\n`
+      + `Lv. 85  - Legendary\n`
+      + `Lv. 100 - Eternal\n\n`
+      + `*Booster Bonus XP*\n`
+      + `1 boost: +5% XP | 2 boosts: +10% XP\n\n`
+      + `_Check your level with /rank on our Discord server._`,
+
+    roles:
+      `*Ruz Records - Roles & Hierarchy*\n\n`
+      + `*Management*\n`
+      + `Founder - Label creator & chief admin\n`
+      + `Head of Operations - Oversees label operations\n`
+      + `A&R Manager - Manages talent & label strategy\n`
+      + `Talent Scout - Recruits artists & manages careers\n`
+      + `Moderator - Enforces rules & supports community\n\n`
+      + `*Artist Tiers (by releases)*\n`
+      + `Viral Artist - At least 1 viral song\n`
+      + `100+ releases\n`
+      + `70+ releases\n`
+      + `50+ releases - Reward: Gift delivered to your home\n`
+      + `35+ releases\n`
+      + `20+ releases - Reward: Ruz Challenge TikTok campaign\n`
+      + `10+ releases - Reward: Free SUNO access\n`
+      + `5+ releases  - Reward: 1 month Discord Nitro\n`
+      + `1+ releases  - Reward: Official verification badge\n`
+      + `Prospect - No releases yet\n\n`
+      + `*Community*\n`
+      + `Double Booster (2x server boost)\n`
+      + `Single Booster (1x server boost)\n`
+      + `Video Editor & Designer\n`
+      + `Promo Editor\n`
+      + `Exclusive Fan`,
+
+    help:
+      `*Spectro Bot - Commands*\n\n`
+      + `📋 *Public Commands*\n`
+      + `*${env.BOT_PREFIX}menu* - Quick command list. Add _us_, _es_ or _br_ to change the group language.\n`
+      + `*${env.BOT_PREFIX}about* - About Ruz Records: who we are and what we do.\n`
+      + `*${env.BOT_PREFIX}rules* - Community rules for this group.\n`
+      + `*${env.BOT_PREFIX}labelrules* - Label contract rules: genres, royalties, deadlines.\n`
+      + `*${env.BOT_PREFIX}links* - Official social media and links.\n`
+      + `*${env.BOT_PREFIX}playlist* - Official Spotify playlist.\n`
+      + `*${env.BOT_PREFIX}ping* - Check if the bot is online.\n\n`
+      + `_Type *${env.BOT_PREFIX}help* at any time to see this list._`,
+
+    adminHelp:
+      `⚙️ *Admin Commands*\n`
+      + `*${env.BOT_PREFIX}group on/off* - Activate or deactivate the bot in this group.\n`
+      + `*${env.BOT_PREFIX}welcome on/off* - Enable or disable welcome messages for new members.\n`
+      + `*${env.BOT_PREFIX}menu us/es/br* - Change the group language.\n`
+      + `*${env.BOT_PREFIX}addrelease* YYYY-MM-DD | Title | Artist - Add a release.\n`
+      + `*${env.BOT_PREFIX}delrelease* <id> - Remove a release by ID.\n`
+      + `*${env.BOT_PREFIX}clearreleases* - Clear all releases.\n`
+      + `*${env.BOT_PREFIX}addartist* Name | count - Add/update artist in ranking.\n`
+      + `*${env.BOT_PREFIX}delartist* Name - Remove artist from ranking.`,
+
     feedback: {
       langSet:        'Language set to *English (US)*.',
+      releaseAdded:      'Release added (ID: #{{id}}): *{{title}}* - {{artist}} on {{date}}.',
+      releaseNotFound:   'Release #{{id}} not found.',
+      releaseDeleted:    'Release deleted: *{{title}}* - {{artist}} ({{date}}).',
+      releasesCleared:   '{{count}} release(s) cleared.',
+      releasesClearNone: 'No releases found to clear.',
+      artistAdded:       'Artist added: *{{name}}* - {{count}} releases.',
+      artistUpdated:     'Artist updated: *{{name}}* - {{count}} releases.',
+      artistNotFound:    'Artist not found: {{name}}.',
+      artistDeleted:     'Artist removed: *{{name}}*.',
       langAlready:    'This group is already set to *English (US)*.',
       langNoPermission: 'Only bot owners and admins can change the group language.',
-      groupOn:        'Bot activated in this group. Type /help to see available commands.',
+      groupOn:        `Bot activated in this group. Type ${env.BOT_PREFIX}menu to see available commands.`,
       groupOnAlready: 'Bot is already active in this group.',
       groupOff:       'Bot deactivated in this group.',
       groupOffAlready:'Bot is already inactive in this group.',
+      welcomeOn:           'Welcome messages *enabled* for this group.',
+      welcomeOff:          'Welcome messages *disabled* for this group.',
+      welcomeOnAlready:    'Welcome messages are already enabled.',
+      welcomeOffAlready:   'Welcome messages are already disabled.',
+      welcomeNoPermission: 'Only bot admins can change this setting.',
+      welcomeMsg:     'Welcome, @{{mention}}! 👋 Glad to have you here.',
     },
     labelrules:
       `*Ruz Records - Label Rules*\n\n` +
@@ -144,30 +272,35 @@ export const CONTENT: Record<Lang, {
       `*Spectro Bot - Comandos*\n\n` +
       `*${env.BOT_PREFIX}about* - Sobre Ruz Records\n` +
       `*${env.BOT_PREFIX}rules* - Reglas de la comunidad\n` +
-      `*${env.BOT_PREFIX}links* - Paginas y links oficiales\n` +
+      `*${env.BOT_PREFIX}links* - Páginas y links oficiales\n` +
       `*${env.BOT_PREFIX}playlist* - Playlist oficial de Spotify\n` +
       `*${env.BOT_PREFIX}labelrules* - Reglas del contrato\n` +
-      `*${env.BOT_PREFIX}ping* - Verificar si el bot esta en linea`,
+      `*${env.BOT_PREFIX}releases* - Calendario de próximos lanzamientos\n`
+      + `*${env.BOT_PREFIX}ranking* - Ranking de artistas\n`
+      + `*${env.BOT_PREFIX}levels* - Sistema de niveles XP\n`
+      + `*${env.BOT_PREFIX}roles* - Roles y jerarquía\n`
+      + `*${env.BOT_PREFIX}help* - Guía completa de comandos\n`
+      + `*${env.BOT_PREFIX}ping* - Verificar si el bot está en línea`,
 
     about:
       `*Ruz Records*\n\n` +
-      `Sello independiente en rapido ascenso - alcance nacional y global.\n\n` +
+      `Sello independiente en rápido ascenso - alcance nacional y global.\n\n` +
       `Nuestro enfoque: *Phonk*, *Brazilian Phonk* y variantes del *Funk* que caminan junto a este movimiento.\n\n` +
-      `Operando en sinergia con *PhonkList*, nuestra promotora oficial, vamos mucho mas alla de la distribucion musical estandar.\n\n` +
-      `*Nuestros pilares: Excelencia e Innovacion*\n` +
-      `Alto estandar tecnico y estetico en cada lanzamiento. Maximo impacto con inversiones optimizadas.\n\n` +
+      `Operando en sinergia con *PhonkList*, nuestra promotora oficial, vamos mucho más allá de la distribución musical estándar.\n\n` +
+      `*Nuestros pilares: Excelencia e Innovación*\n` +
+      `Alto estándar técnico y estético en cada lanzamiento. Máximo impacto con inversiones optimizadas.\n\n` +
       `_- Raul, Fundador_`,
 
     rules:
       `*Ruz Records - Reglas de la Comunidad*\n\n` +
       `*1. El respeto es innegociable*\n` +
-      `Trata a cada miembro con respeto. El acoso, el discurso de odio y la discriminacion no seran tolerados.\n\n` +
+      `Trata a cada miembro con respeto. El acoso, el discurso de odio y la discriminación no serán tolerados.\n\n` +
       `*2. Sin contenido malicioso*\n` +
-      `Compartir links o archivos con virus, malware o estafas resulta en una prohibicion inmediata y permanente.\n\n` +
+      `Compartir links o archivos con virus, malware o estafas resulta en una prohibición inmediata y permanente.\n\n` +
       `*3. Mantén el orden*\n` +
       `Publica el contenido en el canal correcto. Una comunidad organizada beneficia a todos.\n\n` +
       `*4. Colaboracion constructiva*\n` +
-      `Los comentarios deben ser profesionales y respetuosos. Estamos aqui para construir - no para destruir.`,
+      `Los comentarios deben ser profesionales y respetuosos. Estamos aquí para construir - no para destruir.`,
 
     links:
       `*Ruz Records - Links Oficiales*\n\n` +
@@ -193,33 +326,130 @@ export const CONTENT: Record<Lang, {
       `_Sigue y escucha para apoyar el movimiento._`,
 
 
+    releases: {
+      header: '*Próximos Lanzamientos - Ruz Records*',
+      empty:  'No hay lanzamientos programados próximamente.',
+    },
+
+    ranking: {
+      header: '*Ranking de Artistas - Ruz Records*',
+      empty:  'No hay artistas en el ranking todavía.',
+    },
+
+    levels:
+      `*Ruz Records & PhonkList - Niveles XP*\n\n`
+      + `Gana XP estando activo en los canales de voz de nuestro Discord.\n`
+      + `Ganas *6 XP por minuto* mientras estés sin silenciar en voz.\n\n`
+      + `*Niveles de Prestigio*\n`
+      + `Nv. 1   - Apprentice\n`
+      + `Nv. 10  - Aspirant\n`
+      + `Nv. 20  - Rare\n`
+      + `Nv. 30  - Epic\n`
+      + `Nv. 40  - Pro\n`
+      + `Nv. 50  - Elite\n`
+      + `Nv. 60  - Mythic\n`
+      + `Nv. 70  - Ascended\n`
+      + `Nv. 85  - Legendary\n`
+      + `Nv. 100 - Eternal\n\n`
+      + `*Bonus XP por Boost*\n`
+      + `1 boost: +5% XP | 2 boosts: +10% XP\n\n`
+      + `_Consulta tu nivel con /rank en nuestro servidor de Discord._`,
+
+    roles:
+      `*Ruz Records - Roles y Jerarquía*\n\n`
+      + `*Gestión*\n`
+      + `Fundador - Creador del sello y administrador\n`
+      + `Head of Operations - Supervisa las operaciones\n`
+      + `A&R Manager - Gestiona talento y estrategia\n`
+      + `Talent Scout - Recluta artistas y gestiona carreras\n`
+      + `Moderador - Aplica reglas y apoya a la comunidad\n\n`
+      + `*Niveles de Artista (por lanzamientos)*\n`
+      + `Artista Viral - Al menos 1 canción viral\n`
+      + `100+ lanzamientos\n`
+      + `70+ lanzamientos\n`
+      + `50+ lanzamientos - Premio: Regalo a domicilio\n`
+      + `35+ lanzamientos\n`
+      + `20+ lanzamientos - Premio: Campaña Ruz Challenge en TikTok\n`
+      + `10+ lanzamientos - Premio: Acceso gratuito a SUNO\n`
+      + `5+ lanzamientos  - Premio: 1 mes de Discord Nitro\n`
+      + `1+ lanzamientos  - Premio: Verificación oficial en plataformas\n`
+      + `Prospecto - Sin lanzamientos aún\n\n`
+      + `*Comunidad*\n`
+      + `Double Booster (2x boost del servidor)\n`
+      + `Single Booster (1x boost del servidor)\n`
+      + `Editor de Video & Diseñador\n`
+      + `Editor de Promo\n`
+      + `Fan Exclusivo`,
+
+    help:
+      `*Spectro Bot - Comandos*\n\n`
+      + `📋 *Comandos Públicos*\n`
+      + `*${env.BOT_PREFIX}menu* - Lista rápida de comandos. Agrega _us_, _es_ o _br_ para cambiar el idioma.\n`
+      + `*${env.BOT_PREFIX}about* - Sobre Ruz Records: quiénes somos y qué hacemos.\n`
+      + `*${env.BOT_PREFIX}rules* - Reglas de la comunidad para este grupo.\n`
+      + `*${env.BOT_PREFIX}labelrules* - Reglas del contrato: géneros, regalías, plazos.\n`
+      + `*${env.BOT_PREFIX}links* - Redes sociales y links oficiales.\n`
+      + `*${env.BOT_PREFIX}playlist* - Playlist oficial de Spotify.\n`
+      + `*${env.BOT_PREFIX}releases* - Calendario de próximos lanzamientos.\n`
+      + `*${env.BOT_PREFIX}ranking* - Ranking de artistas por lanzamientos.\n`
+      + `*${env.BOT_PREFIX}levels* - Cómo funciona el sistema XP.\n`
+      + `*${env.BOT_PREFIX}roles* - Guía de roles y jerarquía.\n`
+      + `*${env.BOT_PREFIX}ping* - Verificar si el bot está en línea.\n\n`
+      + `_Type *${env.BOT_PREFIX}help* at any time to see this list._`,
+
+    adminHelp:
+      `⚙️ *Comandos Admin*\n`
+      + `*${env.BOT_PREFIX}group on/off* - Activar o desactivar el bot en este grupo.\n`
+      + `*${env.BOT_PREFIX}welcome on/off* - Activar o desactivar mensajes de bienvenida.\n`
+      + `*${env.BOT_PREFIX}menu us/es/br* - Cambiar el idioma del grupo.\n`
+      + `*${env.BOT_PREFIX}addrelease* YYYY-MM-DD | Título | Artista - Agregar lanzamiento.\n`
+      + `*${env.BOT_PREFIX}delrelease* <id> - Eliminar lanzamiento por ID.\n`
+      + `*${env.BOT_PREFIX}clearreleases* - Limpiar todos los lanzamientos.\n`
+      + `*${env.BOT_PREFIX}addartist* Nombre | cantidad - Agregar/actualizar artista.\n`
+      + `*${env.BOT_PREFIX}delartist* Nombre - Eliminar artista del ranking.`,
+
     feedback: {
-      langSet:        'Idioma definido para *Espanol (ES)*.',
-      langAlready:    'Este grupo ya esta en *Espanol (ES)*.',
+      langSet:        'Idioma definido para *Español (ES)*.',
+      releaseAdded:      'Lanzamiento agregado (ID: #{{id}}): *{{title}}* - {{artist}} el {{date}}.',
+      releaseNotFound:   'Lanzamiento #{{id}} no encontrado.',
+      releaseDeleted:    'Lanzamiento eliminado: *{{title}}* - {{artist}} ({{date}}).',
+      releasesCleared:   '{{count}} lanzamiento(s) eliminado(s).',
+      releasesClearNone: 'No hay lanzamientos para eliminar.',
+      artistAdded:       'Artista agregado: *{{name}}* - {{count}} lanzamientos.',
+      artistUpdated:     'Artista actualizado: *{{name}}* - {{count}} lanzamientos.',
+      artistNotFound:    'Artista no encontrado: {{name}}.',
+      artistDeleted:     'Artista eliminado: *{{name}}*.',
+      langAlready:    'Este grupo ya está en *Español (ES)*.',
       langNoPermission: 'Solo los propietarios y administradores del bot pueden cambiar el idioma.',
-      groupOn:        'Bot activado en este grupo. Escribe /help para ver los comandos.',
-      groupOnAlready: 'El bot ya esta activo en este grupo.',
+      groupOn:        `Bot activado en este grupo. Escribe ${env.BOT_PREFIX}menu para ver los comandos.`,
+      groupOnAlready: 'El bot ya está activo en este grupo.',
       groupOff:       'Bot desactivado en este grupo.',
-      groupOffAlready:'El bot ya esta inactivo en este grupo.',
+      groupOffAlready:'El bot ya está inactivo en este grupo.',
+      welcomeOn:           'Mensajes de bienvenida *activados* para este grupo.',
+      welcomeOff:          'Mensajes de bienvenida *desactivados* para este grupo.',
+      welcomeOnAlready:    'Los mensajes de bienvenida ya están activados.',
+      welcomeOffAlready:   'Los mensajes de bienvenida ya están desactivados.',
+      welcomeNoPermission: 'Solo los admins del bot pueden cambiar esta configuración.',
+      welcomeMsg:     'Bienvenido/a, @{{mention}}! 👋 Nos alegra tenerte aquí.',
     },
     labelrules:
       `*Ruz Records - Reglas del Contrato*\n\n` +
-      `*1. Generos aceptados*\n` +
-      `Phonk, Brazilian Phonk, Funk brasileno (escena digital), Hardstyle/Hardtekk.\n` +
-      `_No aceptados: Funk convencional (150BPM clasico, Mandelao, Consciente)._\n\n` +
+      `*1. Géneros aceptados*\n` +
+      `Phonk, Brazilian Phonk, Funk brasileño (escena digital), Hardstyle/Hardtekk.\n` +
+      `_No aceptados: Funk convencional (150BPM clásico, Mandelao, Consciente)._\n\n` +
       `*2. Derechos*\n` +
       `Acuerdo por pista - no exclusivo. Sigues siendo libre de lanzar con otros sellos.\n\n` +
       `*3. Audio*\n` +
       `Solo WAV 24-bit. Min. 2 versiones de velocidad alternativas.\n` +
       `_Orden: Original > Slowed > Super Slowed > Ultra Slowed > Sped Up._\n\n` +
-      `*4. Regalias*\n` +
-      `Division 50/50 despues de costos recuperables.\n` +
-      `_Recuperable = inversion del sello. Nunca una deuda personal del artista._\n\n` +
+      `*4. Regalías*\n` +
+      `División 50/50 después de costos recuperables.\n` +
+      `_Recuperable = inversión del sello. Nunca una deuda personal del artista._\n\n` +
       `*5. Plazos*\n` +
-      `Lanzamiento principal (con pre-save): 20-30 dias.\n` +
-      `Lanzamiento rapido: 10 dias.\n\n` +
+      `Lanzamiento principal (con pre-save): 20-30 días.\n` +
+      `Lanzamiento rápido: 10 días.\n\n` +
       `*6. Actividad*\n` +
-      `Maximo 3 meses entre lanzamientos para mantener el apoyo completo del sello.\n\n` +
+      `Máximo 3 meses entre lanzamientos para mantener el apoyo completo del sello.\n\n` +
       `_Reglas completas en nuestro Discord: #label-rules_`,
   },
 
@@ -231,36 +461,41 @@ export const CONTENT: Record<Lang, {
       `*Spectro Bot - Comandos*\n\n` +
       `*${env.BOT_PREFIX}about* - Sobre a Ruz Records\n` +
       `*${env.BOT_PREFIX}rules* - Regras da comunidade\n` +
-      `*${env.BOT_PREFIX}links* - Paginas e links oficiais\n` +
+      `*${env.BOT_PREFIX}links* - Páginas e links oficiais\n` +
       `*${env.BOT_PREFIX}playlist* - Playlist oficial do Spotify\n` +
       `*${env.BOT_PREFIX}labelrules* - Regras do contrato\n` +
-      `*${env.BOT_PREFIX}ping* - Verificar se o bot esta online`,
+      `*${env.BOT_PREFIX}releases* - Calendário de próximos lançamentos\n`
+      + `*${env.BOT_PREFIX}ranking* - Ranking de artistas\n`
+      + `*${env.BOT_PREFIX}levels* - Sistema de níveis XP\n`
+      + `*${env.BOT_PREFIX}roles* - Cargos e hierarquia\n`
+      + `*${env.BOT_PREFIX}help* - Guia completo de comandos\n`
+      + `*${env.BOT_PREFIX}ping* - Verificar se o bot está online`,
 
     about:
       `*Ruz Records*\n\n` +
-      `Gravadora independente em rapida ascensao - alcance nacional e global.\n\n` +
+      `Gravadora independente em rápida ascensão - alcance nacional e global.\n\n` +
       `Nosso foco: *Phonk*, *Brazilian Phonk* e variantes do *Funk* que caminham ao lado desse movimento.\n\n` +
-      `Operando em sinergia com a *PhonkList*, nossa divulgadora oficial, vamos muito alem da simples distribuicao musical.\n\n` +
-      `*Nossos pilares: Excelencia e Inovacao*\n` +
-      `Alto padrao tecnico e estetico em cada lancamento. Maximo impacto com investimentos otimizados.\n\n` +
+      `Operando em sinergia com a *PhonkList*, nossa divulgadora oficial, vamos muito além da simples distribuição musical.\n\n` +
+      `*Nossos pilares: Excelência e Inovação*\n` +
+      `Alto padrão técnico e estético em cada lançamento. Máximo impacto com investimentos otimizados.\n\n` +
       `_- Raul, Fundador_`,
 
     rules:
       `*Ruz Records - Regras da Comunidade*\n\n` +
-      `*1. Respeito e inegociavel*\n` +
-      `Trate cada membro com respeito. Assedio, discurso de odio e discriminacao nao serao tolerados.\n\n` +
-      `*2. Sem conteudo malicioso*\n` +
-      `Compartilhar links ou arquivos com virus, malware ou golpes resulta em banimento imediato e permanente.\n\n` +
-      `*3. Mantenha a organizacao*\n` +
-      `Poste o conteudo no canal correto. Uma comunidade organizada beneficia a todos.\n\n` +
-      `*4. Colaboracao construtiva*\n` +
-      `O feedback deve ser profissional e respeitoso. Estamos aqui para construir - nao para destruir.`,
+      `*1. Respeito é inegociável*\n` +
+      `Trate cada membro com respeito. Assédio, discurso de ódio e discriminação não serão tolerados.\n\n` +
+      `*2. Sem conteúdo malicioso*\n` +
+      `Compartilhar links ou arquivos com vírus, malware ou golpes resulta em banimento imediato e permanente.\n\n` +
+      `*3. Mantenha a organização*\n` +
+      `Poste o conteúdo no canal correto. Uma comunidade organizada beneficia a todos.\n\n` +
+      `*4. Colaboração construtiva*\n` +
+      `O feedback deve ser profissional e respeitoso. Estamos aqui para construir - não para destruir.`,
 
     links:
       `*Ruz Records - Links Oficiais*\n\n` +
       `*Playlist Spotify*\n` +
       `https://open.spotify.com/playlist/0WIxKjXOVe6eR6yunMyfM3\n\n` +
-      `*Sello no Spotify*\n` +
+      `*Selo no Spotify*\n` +
       `https://open.spotify.com/user/31syarnxagcqd4lnvdkeafikx6zy\n\n` +
       `*Instagram* - @ruzrecords\n` +
       `https://www.instagram.com/ruzrecords/\n\n` +
@@ -280,33 +515,130 @@ export const CONTENT: Record<Lang, {
       `_Siga e ouva para apoiar o movimento._`,
 
 
+    releases: {
+      header: '*Próximos Lanzamientos - Ruz Records*',
+      empty:  'No hay lanzamientos programados próximamente.',
+    },
+
+    ranking: {
+      header: '*Ranking de Artistas - Ruz Records*',
+      empty:  'No hay artistas en el ranking todavía.',
+    },
+
+    levels:
+      `*Ruz Records & PhonkList - Niveles XP*\n\n`
+      + `Gana XP estando activo en los canales de voz de nuestro Discord.\n`
+      + `Ganas *6 XP por minuto* mientras estés sin silenciar en voz.\n\n`
+      + `*Niveles de Prestigio*\n`
+      + `Nv. 1   - Apprentice\n`
+      + `Nv. 10  - Aspirant\n`
+      + `Nv. 20  - Rare\n`
+      + `Nv. 30  - Epic\n`
+      + `Nv. 40  - Pro\n`
+      + `Nv. 50  - Elite\n`
+      + `Nv. 60  - Mythic\n`
+      + `Nv. 70  - Ascended\n`
+      + `Nv. 85  - Legendary\n`
+      + `Nv. 100 - Eternal\n\n`
+      + `*Bonus XP por Boost*\n`
+      + `1 boost: +5% XP | 2 boosts: +10% XP\n\n`
+      + `_Consulta tu nivel con /rank en nuestro servidor de Discord._`,
+
+    roles:
+      `*Ruz Records - Roles y Jerarquía*\n\n`
+      + `*Gestión*\n`
+      + `Fundador - Creador del sello y administrador\n`
+      + `Head of Operations - Supervisa las operaciones\n`
+      + `A&R Manager - Gestiona talento y estrategia\n`
+      + `Talent Scout - Recluta artistas y gestiona carreras\n`
+      + `Moderador - Aplica reglas y apoya a la comunidad\n\n`
+      + `*Niveles de Artista (por lanzamientos)*\n`
+      + `Artista Viral - Al menos 1 canción viral\n`
+      + `100+ lanzamientos\n`
+      + `70+ lanzamientos\n`
+      + `50+ lanzamientos - Premio: Regalo a domicilio\n`
+      + `35+ lanzamientos\n`
+      + `20+ lanzamientos - Premio: Campaña Ruz Challenge en TikTok\n`
+      + `10+ lanzamientos - Premio: Acceso gratuito a SUNO\n`
+      + `5+ lanzamientos  - Premio: 1 mes de Discord Nitro\n`
+      + `1+ lanzamientos  - Premio: Verificación oficial en plataformas\n`
+      + `Prospecto - Sin lanzamientos aún\n\n`
+      + `*Comunidad*\n`
+      + `Double Booster (2x boost del servidor)\n`
+      + `Single Booster (1x boost del servidor)\n`
+      + `Editor de Video & Diseñador\n`
+      + `Editor de Promo\n`
+      + `Fan Exclusivo`,
+
+    help:
+      `*Spectro Bot - Comandos*\n\n`
+      + `📋 *Comandos Públicos*\n`
+      + `*${env.BOT_PREFIX}menu* - Lista rápida de comandos. Adicione _us_, _es_ ou _br_ para mudar o idioma.\n`
+      + `*${env.BOT_PREFIX}about* - Sobre a Ruz Records: quem somos e o que fazemos.\n`
+      + `*${env.BOT_PREFIX}rules* - Regras da comunidade para este grupo.\n`
+      + `*${env.BOT_PREFIX}labelrules* - Regras do contrato: gêneros, royalties, prazos.\n`
+      + `*${env.BOT_PREFIX}links* - Redes sociais e links oficiais.\n`
+      + `*${env.BOT_PREFIX}playlist* - Playlist oficial do Spotify.\n`
+      + `*${env.BOT_PREFIX}releases* - Calendário de próximos lançamentos.\n`
+      + `*${env.BOT_PREFIX}ranking* - Ranking de artistas por lançamentos.\n`
+      + `*${env.BOT_PREFIX}levels* - Como funciona o sistema de XP.\n`
+      + `*${env.BOT_PREFIX}roles* - Guia de cargos e hierarquia.\n`
+      + `*${env.BOT_PREFIX}ping* - Verificar se o bot está online.\n\n`
+      + `_Type *${env.BOT_PREFIX}help* at any time to see this list._`,
+
+    adminHelp:
+      `⚙️ *Comandos Admin*\n`
+      + `*${env.BOT_PREFIX}group on/off* - Ativar ou desativar o bot neste grupo.\n`
+      + `*${env.BOT_PREFIX}welcome on/off* - Ativar ou desativar mensagens de boas-vindas.\n`
+      + `*${env.BOT_PREFIX}menu us/es/br* - Mudar o idioma do grupo.\n`
+      + `*${env.BOT_PREFIX}addrelease* YYYY-MM-DD | Título | Artista - Adicionar lançamento.\n`
+      + `*${env.BOT_PREFIX}delrelease* <id> - Remover lançamento pelo ID.\n`
+      + `*${env.BOT_PREFIX}clearreleases* - Limpar todos os lançamentos.\n`
+      + `*${env.BOT_PREFIX}addartist* Nome | quantidade - Adicionar/atualizar artista.\n`
+      + `*${env.BOT_PREFIX}delartist* Nome - Remover artista do ranking.`,
+
     feedback: {
-      langSet:        'Idioma definido para *Portugues (BR)*.',
-      langAlready:    'Este grupo ja esta em *Portugues (BR)*.',
+      langSet:        'Idioma definido para *Português (BR)*.',
+      releaseAdded:      'Lançamento adicionado (ID: #{{id}}): *{{title}}* - {{artist}} em {{date}}.',
+      releaseNotFound:   'Lançamento #{{id}} não encontrado.',
+      releaseDeleted:    'Lançamento removido: *{{title}}* - {{artist}} ({{date}}).',
+      releasesCleared:   '{{count}} lançamento(s) removido(s).',
+      releasesClearNone: 'Nenhum lançamento encontrado para remover.',
+      artistAdded:       'Artista adicionado: *{{name}}* - {{count}} lançamentos.',
+      artistUpdated:     'Artista atualizado: *{{name}}* - {{count}} lançamentos.',
+      artistNotFound:    'Artista não encontrado: {{name}}.',
+      artistDeleted:     'Artista removido: *{{name}}*.',
+      langAlready:    'Este grupo já está em *Português (BR)*.',
       langNoPermission: 'Apenas donos e administradores do bot podem alterar o idioma do grupo.',
-      groupOn:        'Bot ativado neste grupo. Digite /help para ver os comandos.',
-      groupOnAlready: 'O bot ja esta ativo neste grupo.',
+      groupOn:        `Bot ativado neste grupo. Digite ${env.BOT_PREFIX}menu para ver os comandos.`,
+      groupOnAlready: 'O bot já está ativo neste grupo.',
       groupOff:       'Bot desativado neste grupo.',
-      groupOffAlready:'O bot ja esta inativo neste grupo.',
+      groupOffAlready:'O bot já está inativo neste grupo.',
+      welcomeOn:           'Mensagens de boas-vindas *ativadas* para este grupo.',
+      welcomeOff:          'Mensagens de boas-vindas *desativadas* para este grupo.',
+      welcomeOnAlready:    'As mensagens de boas-vindas já estão ativadas.',
+      welcomeOffAlready:   'As mensagens de boas-vindas já estão desativadas.',
+      welcomeNoPermission: 'Apenas admins do bot podem alterar essa configuração.',
+      welcomeMsg:     'Bem-vindo(a), @{{mention}}! 👋 Que bom ter você aqui.',
     },
     labelrules:
       `*Ruz Records - Regras do Contrato*\n\n` +
-      `*1. Generos aceitos*\n` +
+      `*1. Gêneros aceitos*\n` +
       `Phonk, Brazilian Phonk, Funk brasileiro (cena digital), Hardstyle/Hardtekk.\n` +
-      `_Nao aceitos: Funk convencional (150BPM classico, Mandelao, Consciente)._\n\n` +
+      `_Não aceitos: Funk convencional (150BPM clássico, Mandelao, Consciente)._\n\n` +
       `*2. Direitos*\n` +
-      `Acordo por faixa - nao exclusivo. Voce permanece livre para lancar com outras gravadoras.\n\n` +
+      `Acordo por faixa - nao exclusivo. Você permanece livre para lançar com outras gravadoras.\n\n` +
       `*3. Audio*\n` +
-      `Somente WAV 24-bit. Min. 2 versoes de velocidade alternativas.\n` +
+      `Somente WAV 24-bit. Min. 2 versões de velocidade alternativas.\n` +
       `_Ordem: Original > Slowed > Super Slowed > Ultra Slowed > Sped Up._\n\n` +
       `*4. Royalties*\n` +
-      `Divisao 50/50 apos custos recuperaveis.\n` +
-      `_Recuperavel = investimento da gravadora. Nunca uma divida pessoal do artista._\n\n` +
+      `Divisão 50/50 após custos recuperáveis.\n` +
+      `_Recuperável = investimento da gravadora. Nunca uma dívida pessoal do artista._\n\n` +
       `*5. Prazos*\n` +
-      `Lancamento principal (com pre-save): 20-30 dias.\n` +
-      `Lancamento rapido: 10 dias.\n\n` +
+      `Lançamento principal (com pre-save): 20-30 dias.\n` +
+      `Lançamento rápido: 10 dias.\n\n` +
       `*6. Atividade*\n` +
-      `Maximo 3 meses entre lancamentos para manter o suporte completo da gravadora.\n\n` +
+      `Máximo 3 meses entre lançamentos para manter o suporte completo da gravadora.\n\n` +
       `_Regras completas no nosso Discord: #label-rules_`,
   },
 }

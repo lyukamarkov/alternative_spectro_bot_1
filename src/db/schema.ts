@@ -34,6 +34,10 @@ export const groups = sqliteTable('groups', {
   // Alterado via !menu us/es/br por donos e admins do bot
   language: text('language').notNull().default('us'),
 
+  // true = envia mensagem de boas-vindas/adeus ao entrar/sair do grupo
+  // Ativado/desativado via !welcome on/off por admins do bot
+  welcomeEnabled: integer('welcome_enabled', { mode: 'boolean' }).notNull().default(false),
+
   // JID do dono que executou !grupo on / !grupo off
   updatedBy: text('updated_by').notNull(),
 
@@ -46,3 +50,40 @@ export const groups = sqliteTable('groups', {
 // Útil para tipar os retornos das queries no resto do código
 export type Group = typeof groups.$inferSelect
 export type NewGroup = typeof groups.$inferInsert
+
+// ---------------------------------------------------------------------------
+// Tabela: releases
+//
+// Calendário de lançamentos da label. Gerenciado pelos admins via comandos.
+// date no formato ISO: "YYYY-MM-DD"
+// ---------------------------------------------------------------------------
+
+export const releases = sqliteTable('releases', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  date: text('date').notNull(),           // ex: "2026-06-01"
+  title: text('title').notNull(),
+  artist: text('artist').notNull(),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
+})
+
+export type Release = typeof releases.$inferSelect
+export type NewRelease = typeof releases.$inferInsert
+
+// ---------------------------------------------------------------------------
+// Tabela: artists
+//
+// Ranking de artistas da label por número de lançamentos.
+// Gerenciado pelos admins via !addartist / !delartist.
+// ---------------------------------------------------------------------------
+
+export const artists = sqliteTable('artists', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull().unique(),
+  releasesCount: integer('releases_count').notNull().default(0),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
+})
+
+export type Artist = typeof artists.$inferSelect
+export type NewArtist = typeof artists.$inferInsert

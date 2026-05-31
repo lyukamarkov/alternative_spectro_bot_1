@@ -1,0 +1,56 @@
+/**
+ * Comando !addrelease -- src/modules/releases/commands/addRelease.ts
+ *
+ * Adiciona um lancamento ao calendario. Apenas admins.
+ *
+ * Uso: !addrelease 2026-06-15 | Track Title | Artist Name
+ *
+ * O separador "|" permite titulos e artistas com espacos.
+ * Data no formato YYYY-MM-DD.
+ */
+
+import { CONTENT } from '../../../content/index.js'
+import type { CommandContext } from '../../../core/router.js'
+import { db } from '../../../db/index.js'
+import { releases } from '../../../db/schema.js'
+import { env } from '../../../config/env.js'
+
+export function handleAddRelease(ctx: CommandContext): void {
+  if (!ctx.isBotAdmin) {
+    ctx.reply(CONTENT[ctx.lang].feedback.welcomeNoPermission)
+    return
+  }
+
+  // Reagrupa os args e divide por "|"
+  const raw = ctx.args.join(' ')
+  const parts = raw.split('|').map((s) => s.trim())
+
+  if (parts.length < 3 || !parts[0] || !parts[1] || !parts[2]) {
+    ctx.reply(`Usage: ${env.BOT_PREFIX}addrelease YYYY-MM-DD | Title | Artist`)
+    return
+  }
+
+  const [date, title, artist] = parts as [string, string, string]
+
+  // Valida formato da data
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    ctx.reply(`Invalid date format. Use YYYY-MM-DD (ex: 2026-06-15).`)
+    return
+  }
+
+  const now = new Date()
+  const row = db
+    .insert(releases)
+    .values({ date, title, artist, createdAt: now, updatedAt: now })
+    .returning({ id: releases.id })
+    .get()
+
+  const fb = CONTENT[ctx.lang].feedback
+  ctx.reply(
+    fb.releaseAdded
+      .replace('{{id}}', String(row.id))
+      .replace('{{title}}', title)
+      .replace('{{artist}}', artist)
+      .replace('{{date}}', date)
+  )
+}

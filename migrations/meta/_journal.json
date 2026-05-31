@@ -15,6 +15,20 @@
       "when": 1780176413798,
       "tag": "0001_legal_starhawk",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1780251801293,
+      "tag": "0002_welcome_enabled",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1780255312985,
+      "tag": "0003_releases_artists",
+      "breakpoints": true
     }
   ]
 }

@@ -1,22 +1,18 @@
 /**
- * Spectro Bot — Entry point.
- *
- * Sequencia de inicializacao:
- *   1. Validar variaveis de ambiente (.env via Zod)
- *   2. Inicializar banco de dados (SQLite + migrations automaticas)
- *   3. Criar o cliente WhatsApp (BaileysClient)
- *   4. Criar o roteador de comandos e registrar handlers
- *   5. Conectar ao WhatsApp
- *   6. Shutdown gracioso em SIGINT / SIGTERM
+ * Spectro Bot -- Entry point.
  */
 
-// env.ts DEVE ser o primeiro import — carrega o .env e valida tudo
 import { env } from './config/env.js'
-
 import { logger } from './core/logger.js'
 import { BaileysClient } from './core/baileys/baileysClient.js'
 import { Router } from './core/router.js'
+
+// Groups
 import { handleGrupo } from './modules/groups/commands/grupo.js'
+import { handleWelcome } from './modules/groups/commands/welcome.js'
+import { handleParticipantUpdate } from './modules/groups/events/participantUpdate.js'
+
+// Core
 import { handlePing } from './modules/core/commands/ping.js'
 import { handleStart } from './modules/core/commands/start.js'
 import { handleMenu } from './modules/core/commands/menu.js'
@@ -26,18 +22,26 @@ import { handleRules } from './modules/core/commands/rules.js'
 import { handleLinks } from './modules/core/commands/links.js'
 import { handlePlaylist } from './modules/core/commands/playlist.js'
 import { handleLabelRules } from './modules/core/commands/labelrules.js'
+import { handleLevels } from './modules/core/commands/levels.js'
+import { handleRoles } from './modules/core/commands/roles.js'
 
-// Importar o db inicializa o banco e roda migrations automaticamente
+// Releases
+import { handleReleases } from './modules/releases/commands/releases.js'
+import { handleAddRelease } from './modules/releases/commands/addRelease.js'
+import { handleDelRelease } from './modules/releases/commands/delRelease.js'
+import { handleClearReleases } from './modules/releases/commands/clearReleases.js'
+
+// Artists
+import { handleRanking } from './modules/artists/commands/ranking.js'
+import { handleAddArtist } from './modules/artists/commands/addArtist.js'
+import { handleDelArtist } from './modules/artists/commands/delArtist.js'
+
 import './db/index.js'
 
-const VERSION = '0.1.0'
+const VERSION = '0.2.0'
 
 async function main(): Promise<void> {
   logger.info(`Spectro Bot v${VERSION} iniciando...`)
-
-  // -------------------------------------------------------------------------
-  // Cliente WhatsApp
-  // -------------------------------------------------------------------------
 
   const client = new BaileysClient({
     logger,
@@ -45,52 +49,48 @@ async function main(): Promise<void> {
     botPhone: env.BOT_PHONE,
   })
 
-  // -------------------------------------------------------------------------
-  // Roteador de comandos
-  //
-  // Cada comando sera registrado aqui. Por enquanto, os modulos serao
-  // adicionados nas proximas fases. O router fica pronto para receber.
-  // -------------------------------------------------------------------------
-
   const router = new Router(logger)
 
-  // Comandos de grupo
-  router.register('grupo', handleGrupo)
+  // --- Group admin ---
+  router.register('group',   handleGrupo)
+  router.register('welcome', handleWelcome)
 
-  // Comandos do core
-  router.register('ping', handlePing)
-  router.register('start', handleStart)
-  router.register('menu', handleMenu)
-  router.register('help', handleHelp)
-  router.register('about', handleAbout)
-  router.register('rules', handleRules)
-  router.register('links', handleLinks)
-  router.register('playlist', handlePlaylist)
+  // --- Core (public) ---
+  router.register('ping',       handlePing)
+  router.register('start',      handleStart)
+  router.register('menu',       handleMenu)
+  router.register('help',       handleHelp)
+  router.register('about',      handleAbout)
+  router.register('rules',      handleRules)
+  router.register('links',      handleLinks)
+  router.register('playlist',   handlePlaylist)
   router.register('labelrules', handleLabelRules)
+  router.register('levels',     handleLevels)
+  router.register('roles',      handleRoles)
 
-  // -------------------------------------------------------------------------
-  // Handler de mensagens — passa tudo pelo router
-  // -------------------------------------------------------------------------
+  // --- Releases ---
+  router.register('releases',      handleReleases)
+  router.register('addrelease',    handleAddRelease)
+  router.register('delrelease',    handleDelRelease)
+  router.register('clearreleases', handleClearReleases)
+
+  // --- Artists ---
+  router.register('ranking',   handleRanking)
+  router.register('addartist', handleAddArtist)
+  router.register('delartist', handleDelArtist)
 
   client.onMessage((msg) => router.handle(msg, client))
-
-  // -------------------------------------------------------------------------
-  // Shutdown gracioso
-  // -------------------------------------------------------------------------
+  client.onParticipantUpdate((update) => handleParticipantUpdate(update, client))
 
   const shutdown = async (signal: string): Promise<void> => {
-    logger.info(`Sinal ${signal} recebido — encerrando...`)
+    logger.info(`Sinal ${signal} recebido -- encerrando...`)
     await client.disconnect()
     logger.info('Bot encerrado. Ate logo!')
     process.exit(0)
   }
 
-  process.on('SIGINT', () => void shutdown('SIGINT'))
+  process.on('SIGINT',  () => void shutdown('SIGINT'))
   process.on('SIGTERM', () => void shutdown('SIGTERM'))
-
-  // -------------------------------------------------------------------------
-  // Conectar
-  // -------------------------------------------------------------------------
 
   logger.info('Iniciando conexao com o WhatsApp...')
 
