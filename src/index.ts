@@ -18,6 +18,14 @@ import { BaileysClient } from './core/baileys/baileysClient.js'
 import { Router } from './core/router.js'
 import { handleGrupo } from './modules/groups/commands/grupo.js'
 import { handlePing } from './modules/core/commands/ping.js'
+import { handleStart } from './modules/core/commands/start.js'
+import { handleMenu } from './modules/core/commands/menu.js'
+import { handleHelp } from './modules/core/commands/help.js'
+import { handleAbout } from './modules/core/commands/about.js'
+import { handleRules } from './modules/core/commands/rules.js'
+import { handleLinks } from './modules/core/commands/links.js'
+import { handlePlaylist } from './modules/core/commands/playlist.js'
+import { handleLabelRules } from './modules/core/commands/labelrules.js'
 
 // Importar o db inicializa o banco e roda migrations automaticamente
 import './db/index.js'
@@ -51,6 +59,14 @@ async function main(): Promise<void> {
 
   // Comandos do core
   router.register('ping', handlePing)
+  router.register('start', handleStart)
+  router.register('menu', handleMenu)
+  router.register('help', handleHelp)
+  router.register('about', handleAbout)
+  router.register('rules', handleRules)
+  router.register('links', handleLinks)
+  router.register('playlist', handlePlaylist)
+  router.register('labelrules', handleLabelRules)
 
   // -------------------------------------------------------------------------
   // Handler de mensagens — passa tudo pelo router

@@ -30,6 +30,10 @@ export const groups = sqliteTable('groups', {
   // true = bot opera normalmente | false = bot ignora mensagens do grupo
   enabled: integer('enabled', { mode: 'boolean' }).notNull().default(false),
 
+  // Idioma padrao do grupo: 'us' (ingles), 'es' (espanhol), 'br' (portugues)
+  // Alterado via !menu us/es/br por donos e admins do bot
+  language: text('language').notNull().default('us'),
+
   // JID do dono que executou !grupo on / !grupo off
   updatedBy: text('updated_by').notNull(),
 

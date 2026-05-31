@@ -16,6 +16,7 @@
 import type { Logger } from 'pino'
 
 import { env } from '../config/env.js'
+import type { Lang } from '../content/index.js'
 import { db } from '../db/index.js'
 import { groups } from '../db/schema.js'
 import { isBotAdmin, isOwner } from './permissions.js'
@@ -45,6 +46,8 @@ export interface CommandContext {
   isOwner: boolean
   /** true se o remetente e admin ou dono do bot */
   isBotAdmin: boolean
+  /** Idioma preferido do grupo (salvo no banco via !menu br/us/es) */
+  lang: Lang
   /** Envia uma resposta de texto para o grupo — passa pela fila anti-ban */
   reply: (text: string) => void
 }
@@ -130,6 +133,7 @@ export class Router {
 
     const groupRow = db.select().from(groups).where(eq(groups.jid, groupJid)).all()
     const groupEnabled = groupRow[0]?.enabled ?? false
+    const groupLang = (groupRow[0]?.language ?? 'us') as Lang
 
     if (!groupEnabled) {
       if (isGroupCommand && senderIsOwner) {
@@ -158,6 +162,7 @@ export class Router {
       text,
       command,
       args,
+      lang: groupLang,
       isOwner: senderIsOwner,
       isBotAdmin: isBotAdmin(senderPhone || senderJid),
       reply: (replyText: string) => client.sendText(groupJid, replyText),
