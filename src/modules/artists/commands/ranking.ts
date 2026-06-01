@@ -30,7 +30,7 @@ export function handleRanking(ctx: CommandContext): void {
 
   const lines = rows.map((a, i) => {
     const pos = i < 3 ? MEDALS[i] : `${i + 1}.`
-    const label = a.releasesCount === 1 ? 'release' : 'releases'
+    const label = a.releasesCount === 1 ? c.ranking.singular : c.ranking.plural
     return `${pos} *${a.name}* - ${a.releasesCount} ${label}`
   })
 

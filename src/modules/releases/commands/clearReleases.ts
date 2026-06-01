@@ -9,6 +9,7 @@
  */
 
 import { like, sql } from 'drizzle-orm'
+import { decrementArtistCounts } from '../../artists/utils.js'
 
 import { CONTENT } from '../../../content/index.js'
 import type { CommandContext } from '../../../core/router.js'
@@ -44,6 +45,7 @@ export function handleClearReleases(ctx: CommandContext): void {
     }
 
     db.delete(releases).where(like(releases.date, `${month}-%`)).run()
+    for (const r of rows) decrementArtistCounts(r.artist)
     ctx.reply(
       fb.releasesMonthCleared
         .replace('{{count}}', String(rows.length))
@@ -59,6 +61,7 @@ export function handleClearReleases(ctx: CommandContext): void {
     return
   }
 
+  for (const r of all) decrementArtistCounts(r.artist)
   db.delete(releases).run()
   // Reseta o contador de ID para comecar do 1 novamente
   db.run(sql`DELETE FROM sqlite_sequence WHERE name = 'releases'`)

@@ -49,7 +49,7 @@ export const CONTENT: Record<Lang, {
   labelrules: string
   releases: { header: string; empty: string }
   releaseNotification: string
-  ranking: { header: string; empty: string }
+  ranking: { header: string; empty: string; singular: string; plural: string }
   levels: string
   roles: string
   help: string
@@ -159,8 +159,10 @@ export const CONTENT: Record<Lang, {
     },
 
     ranking: {
-      header: '*Artist Ranking - Ruz Records*',
-      empty:  'No artists in the ranking yet.',
+      header:   '*Artist Ranking - Ruz Records*',
+      empty:    'No artists in the ranking yet.',
+      singular: 'release',
+      plural:   'releases',
     },
 
     levels:
@@ -355,8 +357,10 @@ export const CONTENT: Record<Lang, {
     },
 
     ranking: {
-      header: '*Ranking de Artistas - Ruz Records*',
-      empty:  'No hay artistas en el ranking todavía.',
+      header:   '*Ranking de Artistas - Ruz Records*',
+      empty:    'No hay artistas en el ranking todavía.',
+      singular: 'lanzamiento',
+      plural:   'lanzamientos',
     },
 
     levels:
@@ -555,8 +559,10 @@ export const CONTENT: Record<Lang, {
     },
 
     ranking: {
-      header: '*Ranking de Artistas - Ruz Records*',
-      empty:  'Nenhum artista no ranking ainda.',
+      header:   '*Ranking de Artistas - Ruz Records*',
+      empty:    'Nenhum artista no ranking ainda.',
+      singular: 'lançamento',
+      plural:   'lançamentos',
     },
 
     levels:

@@ -17,6 +17,7 @@ import type { CommandContext } from '../../../core/router.js'
 import { db } from '../../../db/index.js'
 import { releases } from '../../../db/schema.js'
 import { env } from '../../../config/env.js'
+import { decrementArtistCounts } from '../../artists/utils.js'
 
 export function handleDelRelease(ctx: CommandContext): void {
   if (!ctx.isBotAdmin) {
@@ -78,6 +79,7 @@ export function handleDelRelease(ctx: CommandContext): void {
 
   const row = rows[0]!
   db.delete(releases).where(eq(releases.id, row.id)).run()
+  decrementArtistCounts(row.artist)
   ctx.reply(
     fb.releaseDeleted
       .replace('{{title}}', row.title)
