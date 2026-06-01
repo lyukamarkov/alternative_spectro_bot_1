@@ -49,6 +49,7 @@ export const CONTENT: Record<Lang, {
   labelrules: string
   releases: { header: string; empty: string }
   releaseNotification: string
+  promoMessages: Record<string, string>
   ranking: { header: string; empty: string; singular: string; plural: string }
   levels: string
   roles: string
@@ -123,21 +124,29 @@ export const CONTENT: Record<Lang, {
       `Feedback must be professional and respectful. We are here to build - not to tear down.`,
 
     links:
-      `*Ruz Records - Official Links*\n\n` +
-      `*Spotify Playlist*\n` +
+      `*RUZ RECORDS - OFFICIAL LINKS*\n\n` +
+      `Access the official Ruz Records channels below.\n\n` +
+      `*Spotify*\n\n` +
+      `Official Playlist:\n` +
       `https://open.spotify.com/playlist/0WIxKjXOVe6eR6yunMyfM3\n\n` +
-      `*Spotify Label*\n` +
+      `Label Profile:\n` +
       `https://open.spotify.com/user/31syarnxagcqd4lnvdkeafikx6zy\n\n` +
-      `*Instagram* - @ruzrecords\n` +
+      `*Instagram*\n\n` +
+      `@ruzrecords\n` +
       `https://www.instagram.com/ruzrecords/\n\n` +
-      `*TikTok* - @ruzrecords\n` +
+      `*TikTok*\n\n` +
+      `@ruzrecords\n` +
       `https://www.tiktok.com/@ruzrecords\n\n` +
-      `*YouTube*\n` +
+      `*YouTube*\n\n` +
+      `Official Channel:\n` +
       `https://www.youtube.com/@RuzRec\n\n` +
-      `*PhonkList (Official Promoter)*\n` +
-      `https://www.youtube.com/@PhonkListYT\n` +
+      `*PhonkList - Official Promoter*\n\n` +
+      `YouTube:\n` +
+      `https://www.youtube.com/@PhonkListYT\n\n` +
+      `TikTok:\n` +
       `https://www.tiktok.com/@phonklist_\n\n` +
-      `*Telegram*\n` +
+      `*Telegram*\n\n` +
+      `Official Channel:\n` +
       `https://t.me/RuzRecords`,
 
     playlist:
@@ -209,6 +218,43 @@ export const CONTENT: Record<Lang, {
       + `Video Editor & Designer\n`
       + `Promo Editor\n`
       + `Exclusive Fan`,
+
+    promoMessages: {
+      spotify_playlist:
+        `🎵 *Ruz Records - Official Playlist*\n\n`
+        + `All our artists, all our releases -in one place.\n`
+        + `Follow the playlist and stay up to date with every drop! 🔥\n\n`
+        + `https://open.spotify.com/playlist/0WIxKjXOVe6eR6yunMyfM3`,
+      spotify_label:
+        `🎵 *Ruz Records on Spotify*\n\n`
+        + `Follow our official label profile and discover every release from our roster.\n\n`
+        + `https://open.spotify.com/user/31syarnxagcqd4lnvdkeafikx6zy`,
+      youtube_ruz:
+        `▶️ *Ruz Records on YouTube*\n\n`
+        + `Subscribe to our channel! Exclusive content, music videos, and behind-the-scenes from the label. 🎬\n\n`
+        + `https://www.youtube.com/@RuzRec`,
+      instagram:
+        `📸 *Ruz Records on Instagram*\n\n`
+        + `Follow @ruzrecords for the latest news, release announcements, and exclusive moments! 📲\n\n`
+        + `https://www.instagram.com/ruzrecords`,
+      tiktok_ruz:
+        `🎵 *Ruz Records on TikTok*\n\n`
+        + `Follow us! Trending sounds, new releases, and exclusive clips from the Ruz Records universe. 🔥\n\n`
+        + `https://www.tiktok.com/@ruzrecords`,
+      phonklist_youtube:
+        `▶️ *PhonkList -Official Promoter*\n\n`
+        + `Subscribe to PhonkList on YouTube -the biggest Phonk & Brazilian Phonk promoter,\n`
+        + `operating in full synergy with Ruz Records. 🎧\n\n`
+        + `https://www.youtube.com/@PhonkListYT`,
+      phonklist_tiktok:
+        `🎵 *PhonkList on TikTok*\n\n`
+        + `Follow PhonkList -the official Ruz Records promoter on the platform where Phonk lives. 🔥\n\n`
+        + `https://www.tiktok.com/@phonklist_`,
+      telegram:
+        `💬 *Ruz Records on Telegram*\n\n`
+        + `Join our Telegram channel for global updates, announcements, and direct contact with the label.\n\n`
+        + `https://t.me/RuzRecords`,
+    },
 
     help:
       `*Spectro Bot - Commands*\n\n`
@@ -321,21 +367,29 @@ export const CONTENT: Record<Lang, {
       `Los comentarios deben ser profesionales y respetuosos. Estamos aquí para construir - no para destruir.`,
 
     links:
-      `*Ruz Records - Links Oficiales*\n\n` +
-      `*Playlist de Spotify*\n` +
+      `*RUZ RECORDS - LINKS OFICIALES*\n\n` +
+      `Accede a los canales oficiales de Ruz Records.\n\n` +
+      `*Spotify*\n\n` +
+      `Playlist Oficial:\n` +
       `https://open.spotify.com/playlist/0WIxKjXOVe6eR6yunMyfM3\n\n` +
-      `*Sello en Spotify*\n` +
+      `Perfil del Sello:\n` +
       `https://open.spotify.com/user/31syarnxagcqd4lnvdkeafikx6zy\n\n` +
-      `*Instagram* - @ruzrecords\n` +
+      `*Instagram*\n\n` +
+      `@ruzrecords\n` +
       `https://www.instagram.com/ruzrecords/\n\n` +
-      `*TikTok* - @ruzrecords\n` +
+      `*TikTok*\n\n` +
+      `@ruzrecords\n` +
       `https://www.tiktok.com/@ruzrecords\n\n` +
-      `*YouTube*\n` +
+      `*YouTube*\n\n` +
+      `Canal Oficial:\n` +
       `https://www.youtube.com/@RuzRec\n\n` +
-      `*PhonkList (Promotora Oficial)*\n` +
-      `https://www.youtube.com/@PhonkListYT\n` +
+      `*PhonkList - Promotora Oficial*\n\n` +
+      `YouTube:\n` +
+      `https://www.youtube.com/@PhonkListYT\n\n` +
+      `TikTok:\n` +
       `https://www.tiktok.com/@phonklist_\n\n` +
-      `*Telegram*\n` +
+      `*Telegram*\n\n` +
+      `Canal Oficial:\n` +
       `https://t.me/RuzRecords`,
 
     playlist:
@@ -407,6 +461,43 @@ export const CONTENT: Record<Lang, {
       + `Editor de Video & Diseñador\n`
       + `Editor de Promo\n`
       + `Fan Exclusivo`,
+
+    promoMessages: {
+      spotify_playlist:
+        `🎵 *Ruz Records - Playlist Oficial*\n\n`
+        + `Todos nuestros artistas, todos nuestros lanzamientos -en un solo lugar.\n`
+        + `¡Sigue la playlist y no te pierdas ningún estreno! 🔥\n\n`
+        + `https://open.spotify.com/playlist/0WIxKjXOVe6eR6yunMyfM3`,
+      spotify_label:
+        `🎵 *Ruz Records en Spotify*\n\n`
+        + `Sigue el perfil oficial de nuestro sello y descubre todos los lanzamientos de nuestros artistas.\n\n`
+        + `https://open.spotify.com/user/31syarnxagcqd4lnvdkeafikx6zy`,
+      youtube_ruz:
+        `▶️ *Ruz Records en YouTube*\n\n`
+        + `¡Suscríbete! Contenido exclusivo, videoclips y detrás de cámaras del sello. 🎬\n\n`
+        + `https://www.youtube.com/@RuzRec`,
+      instagram:
+        `📸 *Ruz Records en Instagram*\n\n`
+        + `¡Sigue @ruzrecords para las últimas noticias, anuncios de lanzamientos y momentos exclusivos! 📲\n\n`
+        + `https://www.instagram.com/ruzrecords`,
+      tiktok_ruz:
+        `🎵 *Ruz Records en TikTok*\n\n`
+        + `¡Síguenos! Sonidos en tendencia, nuevos lanzamientos y clips exclusivos del universo Ruz Records. 🔥\n\n`
+        + `https://www.tiktok.com/@ruzrecords`,
+      phonklist_youtube:
+        `▶️ *PhonkList -Promotora Oficial*\n\n`
+        + `¡Suscríbete a PhonkList en YouTube -el mayor promotor de Phonk & Brazilian Phonk,\n`
+        + `operando en total sinergia con Ruz Records! 🎧\n\n`
+        + `https://www.youtube.com/@PhonkListYT`,
+      phonklist_tiktok:
+        `🎵 *PhonkList en TikTok*\n\n`
+        + `¡Sigue a PhonkList -la promotora oficial de Ruz Records en la plataforma donde vive el Phonk! 🔥\n\n`
+        + `https://www.tiktok.com/@phonklist_`,
+      telegram:
+        `💬 *Ruz Records en Telegram*\n\n`
+        + `Únete a nuestro canal para actualizaciones globales, anuncios y contacto directo con el sello.\n\n`
+        + `https://t.me/RuzRecords`,
+    },
 
     help:
       `*Spectro Bot - Comandos*\n\n`
@@ -523,21 +614,29 @@ export const CONTENT: Record<Lang, {
       `O feedback deve ser profissional e respeitoso. Estamos aqui para construir - não para destruir.`,
 
     links:
-      `*Ruz Records - Links Oficiais*\n\n` +
-      `*Playlist Spotify*\n` +
+      `*RUZ RECORDS - LINKS OFICIAIS*\n\n` +
+      `Acesse abaixo os canais oficiais da Ruz Records.\n\n` +
+      `*Spotify*\n\n` +
+      `Playlist Oficial:\n` +
       `https://open.spotify.com/playlist/0WIxKjXOVe6eR6yunMyfM3\n\n` +
-      `*Selo no Spotify*\n` +
+      `Perfil do Selo:\n` +
       `https://open.spotify.com/user/31syarnxagcqd4lnvdkeafikx6zy\n\n` +
-      `*Instagram* - @ruzrecords\n` +
+      `*Instagram*\n\n` +
+      `@ruzrecords\n` +
       `https://www.instagram.com/ruzrecords/\n\n` +
-      `*TikTok* - @ruzrecords\n` +
+      `*TikTok*\n\n` +
+      `@ruzrecords\n` +
       `https://www.tiktok.com/@ruzrecords\n\n` +
-      `*YouTube*\n` +
+      `*YouTube*\n\n` +
+      `Canal Oficial:\n` +
       `https://www.youtube.com/@RuzRec\n\n` +
-      `*PhonkList (Divulgadora Oficial)*\n` +
-      `https://www.youtube.com/@PhonkListYT\n` +
+      `*PhonkList - Divulgadora Oficial*\n\n` +
+      `YouTube:\n` +
+      `https://www.youtube.com/@PhonkListYT\n\n` +
+      `TikTok:\n` +
       `https://www.tiktok.com/@phonklist_\n\n` +
-      `*Telegram*\n` +
+      `*Telegram*\n\n` +
+      `Canal Oficial:\n` +
       `https://t.me/RuzRecords`,
 
     playlist:
@@ -609,6 +708,43 @@ export const CONTENT: Record<Lang, {
       + `Editor de Vídeo & Designer\n`
       + `Editor de Promo\n`
       + `Fã Exclusivo`,
+
+    promoMessages: {
+      spotify_playlist:
+        `🎵 *Ruz Records - Playlist Oficial*\n\n`
+        + `Todos os nossos artistas, todos os nossos lançamentos -em um só lugar.\n`
+        + `Segue a playlist e fica por dentro de cada drop! 🔥\n\n`
+        + `https://open.spotify.com/playlist/0WIxKjXOVe6eR6yunMyfM3`,
+      spotify_label:
+        `🎵 *Ruz Records no Spotify*\n\n`
+        + `Segue o perfil oficial da nossa gravadora e descobre todos os lançamentos do nosso casting.\n\n`
+        + `https://open.spotify.com/user/31syarnxagcqd4lnvdkeafikx6zy`,
+      youtube_ruz:
+        `▶️ *Ruz Records no YouTube*\n\n`
+        + `Se inscreve! Conteúdo exclusivo, clipes e bastidores da gravadora. 🎬\n\n`
+        + `https://www.youtube.com/@RuzRec`,
+      instagram:
+        `📸 *Ruz Records no Instagram*\n\n`
+        + `Segue @ruzrecords para as últimas novidades, anúncios de lançamentos e momentos exclusivos! 📲\n\n`
+        + `https://www.instagram.com/ruzrecords`,
+      tiktok_ruz:
+        `🎵 *Ruz Records no TikTok*\n\n`
+        + `Segue a gente! Trends, lançamentos e clipes exclusivos do universo Ruz Records. 🔥\n\n`
+        + `https://www.tiktok.com/@ruzrecords`,
+      phonklist_youtube:
+        `▶️ *PhonkList -Divulgadora Oficial*\n\n`
+        + `Se inscreve na PhonkList no YouTube -a maior divulgadora de Phonk & Brazilian Phonk,\n`
+        + `operando em total sinergia com a Ruz Records! 🎧\n\n`
+        + `https://www.youtube.com/@PhonkListYT`,
+      phonklist_tiktok:
+        `🎵 *PhonkList no TikTok*\n\n`
+        + `Segue a PhonkList -a divulgadora oficial da Ruz Records na plataforma onde o Phonk vive! 🔥\n\n`
+        + `https://www.tiktok.com/@phonklist_`,
+      telegram:
+        `💬 *Ruz Records no Telegram*\n\n`
+        + `Entra no nosso canal para novidades globais, comunicados e contato direto com a gravadora.\n\n`
+        + `https://t.me/RuzRecords`,
+    },
 
     help:
       `*Spectro Bot - Comandos*\n\n`
