@@ -1,27 +1,18 @@
 /**
- * Validação de variáveis de ambiente — src/config/env.ts
+ * Validacao de variaveis de ambiente -- src/config/env.ts
  *
- * Este módulo carrega o arquivo `.env` e valida cada variável usando Zod.
- * Se alguma variável obrigatória estiver ausente ou com valor inválido,
- * o bot recusa iniciar imediatamente com uma mensagem clara de erro.
+ * Carrega o .env e valida cada variavel usando Zod.
+ * Se alguma variavel obrigatoria estiver ausente ou invalida,
+ * o bot recusa iniciar com uma mensagem clara de erro.
  *
- * Regra de ouro: nunca acesse `process.env` diretamente no resto do código.
- * Sempre importe `env` daqui — você terá tipos corretos e valores garantidos.
- *
- * Exemplo de uso:
- *   import { env } from './config/env.js'
- *   console.log(env.BOT_PREFIX) // string garantida
+ * Regra: nunca acesse process.env diretamente no resto do codigo.
+ * Sempre importe env daqui.
  */
 
 import { config } from 'dotenv'
 import { z } from 'zod'
 
-// Carrega o .env antes de qualquer validação
 config()
-
-// ---------------------------------------------------------------------------
-// Schema de validação
-// ---------------------------------------------------------------------------
 
 const envSchema = z
   .object({
@@ -33,13 +24,13 @@ const envSchema = z
       .enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal'])
       .default('info'),
 
-    // Grupo e permissões
+    // Grupo e permissoes
     RUZ_GROUP_ID: z
       .string()
-      .min(1, 'RUZ_GROUP_ID não pode estar vazio'),
+      .min(1, 'RUZ_GROUP_ID nao pode estar vazio'),
     BOT_OWNERS: z
       .string()
-      .min(1, 'BOT_OWNERS precisa ter pelo menos um número')
+      .min(1, 'BOT_OWNERS precisa ter pelo menos um numero')
       .transform((s) => s.split(',').map((n) => n.trim()).filter(Boolean)),
     BOT_ADMINS: z
       .string()
@@ -47,7 +38,7 @@ const envSchema = z
       .transform((s) => s.split(',').map((n) => n.trim()).filter(Boolean)),
     BOT_PREFIX: z.string().default('!'),
 
-    // Operação
+    // Operacao
     TIMEZONE: z.string().default('America/Sao_Paulo'),
 
     // Cliente WhatsApp
@@ -62,7 +53,15 @@ const envSchema = z
     RATE_LIMIT_PER_JID_PER_MIN: z.coerce.number().int().positive().default(10),
     RATE_LIMIT_OUTBOUND_PER_MIN: z.coerce.number().int().positive().default(30),
 
-    // Anti-ban: janela horária
+    // Scheduler: hora de notificacao de releases (no timezone configurado)
+    RELEASE_NOTIFY_HOUR: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .max(23)
+      .default(10),
+
+    // Anti-ban: janela horaria
     AUTOMATED_MESSAGES_START_HOUR: z.coerce
       .number()
       .int()
@@ -76,11 +75,11 @@ const envSchema = z
       .max(23)
       .default(23),
 
-    // Anti-ban: jitter de saída
+    // Anti-ban: jitter de saida
     OUTBOUND_JITTER_MIN_MS: z.coerce.number().int().positive().default(2000),
     OUTBOUND_JITTER_MAX_MS: z.coerce.number().int().positive().default(5000),
 
-    // Anti-ban: simulação de "digitando..."
+    // Anti-ban: simulacao de "digitando..."
     COMPOSING_PRESENCE_MIN_MS: z.coerce
       .number()
       .int()
@@ -96,23 +95,19 @@ const envSchema = z
     (data) => data.PAIRING_METHOD !== 'code' || !!data.BOT_PHONE,
     {
       message:
-        'BOT_PHONE é obrigatório quando PAIRING_METHOD=code. ' +
-        'Preencha com o número do chip do bot (ex: 5511999999999).',
+        'BOT_PHONE e obrigatorio quando PAIRING_METHOD=code. ' +
+        'Preencha com o numero do chip do bot (ex: 5511999999999).',
       path: ['BOT_PHONE'],
     }
   )
 
-// ---------------------------------------------------------------------------
-// Execução da validação
-// ---------------------------------------------------------------------------
-
 const parsed = envSchema.safeParse(process.env)
 
 if (!parsed.success) {
-  console.error('\n❌ Erro nas variáveis de ambiente — o bot não vai iniciar.\n')
+  console.error('\nErro nas variaveis de ambiente -- o bot nao vai iniciar.\n')
   for (const issue of parsed.error.issues) {
     const path = issue.path.join('.')
-    console.error(`  • ${path}: ${issue.message}`)
+    console.error(`  - ${path}: ${issue.message}`)
   }
   console.error('\nVerifique seu arquivo .env e tente novamente.\n')
   process.exit(1)
@@ -120,5 +115,4 @@ if (!parsed.success) {
 
 export const env = parsed.data
 
-// Tipo exportado para uso em outros módulos
 export type Env = typeof env

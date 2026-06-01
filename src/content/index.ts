@@ -48,6 +48,7 @@ export const CONTENT: Record<Lang, {
   playlist: string
   labelrules: string
   releases: { header: string; empty: string }
+  releaseNotification: string
   ranking: { header: string; empty: string }
   levels: string
   roles: string
@@ -144,6 +145,13 @@ export const CONTENT: Record<Lang, {
       `https://open.spotify.com/playlist/0WIxKjXOVe6eR6yunMyfM3\n\n` +
       `_Follow and stream to support the movement._`,
 
+
+    releaseNotification:
+      `🎵 *New Release - Ruz Records*\n\n`
+      + `*{{title}}*\n`
+      + `{{artist}}\n\n`
+      + `Out now on all streaming platforms! 🔥\n`
+      + `_Search it, stream it, share it._`,
 
     releases: {
       header: '*Upcoming Releases - Ruz Records*',
@@ -333,6 +341,13 @@ export const CONTENT: Record<Lang, {
       `https://open.spotify.com/playlist/0WIxKjXOVe6eR6yunMyfM3\n\n` +
       `_Sigue y escucha para apoyar el movimiento._`,
 
+
+    releaseNotification:
+      `🎵 *Nuevo Lanzamiento - Ruz Records*\n\n`
+      + `*{{title}}*\n`
+      + `{{artist}}\n\n`
+      + `¡Ya disponible en todas las plataformas! 🔥\n`
+      + `_Búscalo, escúchalo y compártelo._`,
 
     releases: {
       header: '*Próximos Lanzamientos - Ruz Records*',
@@ -526,6 +541,13 @@ export const CONTENT: Record<Lang, {
       `https://open.spotify.com/playlist/0WIxKjXOVe6eR6yunMyfM3\n\n` +
       `_Siga e ouva para apoiar o movimento._`,
 
+
+    releaseNotification:
+      `🎵 *Novo Lançamento - Ruz Records*\n\n`
+      + `*{{title}}*\n`
+      + `{{artist}}\n\n`
+      + `Disponível agora em todas as plataformas! 🔥\n`
+      + `_Procura, ouve e compartilha._`,
 
     releases: {
       header: '*Próximos Lançamentos - Ruz Records*',

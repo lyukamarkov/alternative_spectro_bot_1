@@ -36,6 +36,7 @@ import { handleRanking } from './modules/artists/commands/ranking.js'
 import { handleAddArtist } from './modules/artists/commands/addArtist.js'
 import { handleDelArtist } from './modules/artists/commands/delArtist.js'
 
+import { startReleaseNotifier } from './scheduler/releaseNotifier.js'
 import './db/index.js'
 
 const VERSION = '0.2.0'
@@ -98,6 +99,7 @@ async function main(): Promise<void> {
     await client.connect()
     logger.info('Bot online e pronto para receber comandos.')
     logger.info('Pressione Ctrl+C para encerrar.')
+    startReleaseNotifier(client, logger)
   } catch (err) {
     logger.error({ err }, 'Falha ao conectar. Verifique os logs acima.')
     process.exit(1)

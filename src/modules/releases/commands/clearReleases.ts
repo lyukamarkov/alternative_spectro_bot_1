@@ -8,7 +8,7 @@
  *   /clearreleases 2026-06   -- remove todos os releases de junho 2026
  */
 
-import { like } from 'drizzle-orm'
+import { like, sql } from 'drizzle-orm'
 
 import { CONTENT } from '../../../content/index.js'
 import type { CommandContext } from '../../../core/router.js'
@@ -60,5 +60,7 @@ export function handleClearReleases(ctx: CommandContext): void {
   }
 
   db.delete(releases).run()
+  // Reseta o contador de ID para comecar do 1 novamente
+  db.run(sql`DELETE FROM sqlite_sequence WHERE name = 'releases'`)
   ctx.reply(fb.releasesCleared.replace('{{count}}', String(all.length)))
 }
