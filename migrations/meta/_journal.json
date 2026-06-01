@@ -29,6 +29,13 @@
       "when": 1780255312985,
       "tag": "0003_releases_artists",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1780348446049,
+      "tag": "0004_promo_items",
+      "breakpoints": true
     }
   ]
 }

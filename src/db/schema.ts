@@ -87,3 +87,31 @@ export const artists = sqliteTable('artists', {
 
 export type Artist = typeof artists.$inferSelect
 export type NewArtist = typeof artists.$inferInsert
+
+// ---------------------------------------------------------------------------
+// Tabela: promo_items
+//
+// Items de divulgacao automatica diaria (links oficiais).
+// O conteudo da mensagem fica em content/index.ts (trilíngue).
+// Rotacao: cycle_sent controla o "baralho" — nunca repete ate todos serem enviados.
+// ---------------------------------------------------------------------------
+
+export const promoItems = sqliteTable('promo_items', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+
+  // Chave que mapeia para o template em content/index.ts
+  label: text('label').notNull().unique(),
+
+  // true = participa da rotacao | false = desativado temporariamente
+  active: integer('active', { mode: 'boolean' }).notNull().default(true),
+
+  // true = ja foi enviado no ciclo atual
+  // Quando todos os items ativos forem true, o ciclo reseta
+  cycleSent: integer('cycle_sent', { mode: 'boolean' }).notNull().default(false),
+
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
+})
+
+export type PromoItem = typeof promoItems.$inferSelect
+export type NewPromoItem = typeof promoItems.$inferInsert

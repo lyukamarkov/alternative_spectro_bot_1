@@ -59,7 +59,15 @@ const envSchema = z
       .int()
       .min(0)
       .max(23)
-      .default(10),
+      .default(0),
+
+    // Scheduler: hora de divulgacao automatica de links (no timezone configurado)
+    PROMO_HOUR: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .max(23)
+      .default(18),
 
     // Anti-ban: janela horaria
     AUTOMATED_MESSAGES_START_HOUR: z.coerce

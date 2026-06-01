@@ -38,7 +38,12 @@ import { handleAddArtist } from './modules/artists/commands/addArtist.js'
 import { handleDelArtist } from './modules/artists/commands/delArtist.js'
 
 import { startReleaseNotifier } from './scheduler/releaseNotifier.js'
+import { startPromoSender } from './scheduler/promoSender.js'
+import { handlePromo } from './modules/promo/commands/promo.js'
 import './db/index.js'
+import { seedPromoIfEmpty } from './db/seedPromo.js'
+
+seedPromoIfEmpty()
 
 const VERSION = '0.2.0'
 
@@ -57,6 +62,7 @@ async function main(): Promise<void> {
   router.register('group',   handleGrupo)
   router.register('groupid', handleGroupId)
   router.register('welcome', handleWelcome)
+  router.register('promo',   handlePromo)
 
   // --- Core (public) ---
   router.register('ping',       handlePing)
@@ -102,6 +108,7 @@ async function main(): Promise<void> {
     logger.info('Bot online e pronto para receber comandos.')
     logger.info('Pressione Ctrl+C para encerrar.')
     startReleaseNotifier(client, logger)
+    startPromoSender(client, logger)
   } catch (err) {
     logger.error({ err }, 'Falha ao conectar. Verifique os logs acima.')
     process.exit(1)
