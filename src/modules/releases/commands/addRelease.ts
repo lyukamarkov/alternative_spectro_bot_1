@@ -5,6 +5,7 @@
  * Uso: /addrelease 2026-06-15 | Track Title | Artist Name
  *
  * Nao permite duplicatas com mesmo titulo e data.
+ * Auto-sync: incrementa o contador de releases de cada artista no ranking.
  */
 
 import { and, eq } from 'drizzle-orm'
@@ -12,8 +13,9 @@ import { and, eq } from 'drizzle-orm'
 import { CONTENT } from '../../../content/index.js'
 import type { CommandContext } from '../../../core/router.js'
 import { db } from '../../../db/index.js'
-import { releases } from '../../../db/schema.js'
+import { artists, releases } from '../../../db/schema.js'
 import { env } from '../../../config/env.js'
+import { parseArtistNames } from '../../artists/utils.js'
 
 export function handleAddRelease(ctx: CommandContext): void {
   if (!ctx.isBotAdmin) {
@@ -55,11 +57,30 @@ export function handleAddRelease(ctx: CommandContext): void {
   }
 
   const now = new Date()
+
+  // Insere o release
   const row = db
     .insert(releases)
     .values({ date, title, artist, createdAt: now, updatedAt: now })
     .returning({ id: releases.id })
     .get()
+
+  // Auto-sync: incrementa contador de cada artista no ranking
+  const names = parseArtistNames(artist)
+  for (const name of names) {
+    const artistRow = db.select().from(artists).where(eq(artists.name, name)).get()
+    if (artistRow) {
+      db.update(artists)
+        .set({ releasesCount: artistRow.releasesCount + 1, updatedAt: now })
+        .where(eq(artists.name, name))
+        .run()
+    } else {
+      // Artista novo — cria com 1 release
+      db.insert(artists)
+        .values({ name, releasesCount: 1, createdAt: now, updatedAt: now })
+        .run()
+    }
+  }
 
   ctx.reply(
     fb.releaseAdded

@@ -9,6 +9,7 @@ import { Router } from './core/router.js'
 
 // Groups
 import { handleGrupo } from './modules/groups/commands/grupo.js'
+import { handleGroupId } from './modules/groups/commands/groupid.js'
 import { handleWelcome } from './modules/groups/commands/welcome.js'
 import { handleParticipantUpdate } from './modules/groups/events/participantUpdate.js'
 
@@ -54,6 +55,7 @@ async function main(): Promise<void> {
 
   // --- Group admin ---
   router.register('group',   handleGrupo)
+  router.register('groupid', handleGroupId)
   router.register('welcome', handleWelcome)
 
   // --- Core (public) ---

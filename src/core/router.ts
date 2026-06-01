@@ -23,6 +23,36 @@ import { isBotAdmin, isOwner } from './permissions.js'
 import type { IncomingMessage, WaClient } from './waClient.js'
 import { eq } from 'drizzle-orm'
 
+
+// ---------------------------------------------------------------------------
+// Rate Limiter simples (janela deslizante de 1 minuto por JID)
+// ---------------------------------------------------------------------------
+
+class RateLimiter {
+  private readonly counts = new Map<string, { count: number; windowStart: number }>()
+  private readonly maxPerMin: number
+
+  constructor(maxPerMin: number) {
+    this.maxPerMin = maxPerMin
+  }
+
+  /** Retorna true se a requisicao deve ser bloqueada */
+  isBlocked(jid: string): boolean {
+    const now = Date.now()
+    const entry = this.counts.get(jid)
+
+    if (!entry || now - entry.windowStart > 60_000) {
+      this.counts.set(jid, { count: 1, windowStart: now })
+      return false
+    }
+
+    if (entry.count >= this.maxPerMin) return true
+
+    entry.count++
+    return false
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Tipos publicos
 // ---------------------------------------------------------------------------
@@ -62,6 +92,7 @@ export type CommandHandler = (ctx: CommandContext) => void | Promise<void>
 export class Router {
   private readonly logger: Logger
   private readonly commands = new Map<string, CommandHandler>()
+  private readonly rateLimiter = new RateLimiter(env.RATE_LIMIT_PER_JID_PER_MIN)
 
   constructor(logger: Logger) {
     this.logger = logger.child({ module: 'router' })
@@ -117,6 +148,14 @@ export class Router {
     const args = parts.slice(1)
 
     if (!command) return
+
+    // ------------------------------------------------------------------
+    // 3.5 Rate limit por JID
+    // ------------------------------------------------------------------
+    if (this.rateLimiter.isBlocked(senderJid)) {
+      this.logger.debug({ senderJid, command }, 'Rate limit excedido -- ignorado')
+      return
+    }
 
     // ------------------------------------------------------------------
     // 4. Verificar autorizacao do grupo
