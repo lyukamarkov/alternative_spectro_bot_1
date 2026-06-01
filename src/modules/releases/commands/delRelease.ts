@@ -1,11 +1,16 @@
 /**
- * Comando !delrelease -- src/modules/releases/commands/delRelease.ts
+ * Comando /delrelease -- src/modules/releases/commands/delRelease.ts
  *
- * Remove um lancamento pelo ID. Apenas admins.
- * Uso: !delrelease 7
+ * Remove um lancamento. Apenas admins.
+ *
+ * Uso:
+ *   /delrelease 7              -- por ID
+ *   /delrelease HYPERSONIC FUNK -- por titulo (busca case-insensitive)
+ *
+ * Se o titulo corresponder a mais de um release, lista os IDs para o admin escolher.
  */
 
-import { eq } from 'drizzle-orm'
+import { eq, like } from 'drizzle-orm'
 
 import { CONTENT } from '../../../content/index.js'
 import type { CommandContext } from '../../../core/router.js'
@@ -19,26 +24,64 @@ export function handleDelRelease(ctx: CommandContext): void {
     return
   }
 
-  const id = parseInt(ctx.args[0] ?? '', 10)
-  if (isNaN(id)) {
-    ctx.reply(`Usage: ${env.BOT_PREFIX}delrelease <id>`)
+  const input = ctx.args.join(' ').trim()
+
+  if (!input) {
+    ctx.reply(`Usage: ${env.BOT_PREFIX}delrelease <id> or <title>`)
     return
   }
 
   const fb = CONTENT[ctx.lang].feedback
 
-  const existing = db.select().from(releases).where(eq(releases.id, id)).get()
-  if (!existing) {
-    ctx.reply(fb.releaseNotFound.replace('{{id}}', String(id)))
+  // Tenta interpretar como ID numerico
+  const id = parseInt(input, 10)
+
+  if (!isNaN(id) && String(id) === input) {
+    // Delecao por ID
+    const existing = db.select().from(releases).where(eq(releases.id, id)).get()
+    if (!existing) {
+      ctx.reply(fb.releaseNotFound.replace('{{id}}', String(id)))
+      return
+    }
+    db.delete(releases).where(eq(releases.id, id)).run()
+    ctx.reply(
+      fb.releaseDeleted
+        .replace('{{title}}', existing.title)
+        .replace('{{artist}}', existing.artist)
+        .replace('{{date}}', existing.date)
+    )
     return
   }
 
-  db.delete(releases).where(eq(releases.id, id)).run()
+  // Busca por titulo (case-insensitive, correspondencia exata normalizada)
+  const matches = db
+    .select()
+    .from(releases)
+    .where(like(releases.title, input.toUpperCase()))
+    .all()
 
+  // Fallback: busca parcial se nao encontrou exata
+  const rows = matches.length > 0
+    ? matches
+    : db.select().from(releases).where(like(releases.title, `%${input.toUpperCase()}%`)).all()
+
+  if (rows.length === 0) {
+    ctx.reply(fb.releaseNotFound.replace('{{id}}', `"${input}"`))
+    return
+  }
+
+  if (rows.length > 1) {
+    const list = rows.map((r) => `#${r.id} - ${r.title} (${r.date})`).join('\n')
+    ctx.reply(fb.releaseMultipleFound.replace('{{list}}', list))
+    return
+  }
+
+  const row = rows[0]!
+  db.delete(releases).where(eq(releases.id, row.id)).run()
   ctx.reply(
     fb.releaseDeleted
-      .replace('{{title}}', existing.title)
-      .replace('{{artist}}', existing.artist)
-      .replace('{{date}}', existing.date)
+      .replace('{{title}}', row.title)
+      .replace('{{artist}}', row.artist)
+      .replace('{{date}}', row.date)
   )
 }

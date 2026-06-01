@@ -1,16 +1,20 @@
 /**
- * Comando !clearreleases -- src/modules/releases/commands/clearReleases.ts
+ * Comando /clearreleases -- src/modules/releases/commands/clearReleases.ts
  *
- * Remove todos os lancamentos do banco. Apenas admins.
- * Uso: !clearreleases
+ * Remove releases em lote. Apenas admins.
  *
- * Util na virada de mes para limpar o calendario antigo.
+ * Uso:
+ *   /clearreleases           -- remove TODOS os releases
+ *   /clearreleases 2026-06   -- remove todos os releases de junho 2026
  */
+
+import { like } from 'drizzle-orm'
 
 import { CONTENT } from '../../../content/index.js'
 import type { CommandContext } from '../../../core/router.js'
 import { db } from '../../../db/index.js'
 import { releases } from '../../../db/schema.js'
+import { env } from '../../../config/env.js'
 
 export function handleClearReleases(ctx: CommandContext): void {
   if (!ctx.isBotAdmin) {
@@ -19,13 +23,42 @@ export function handleClearReleases(ctx: CommandContext): void {
   }
 
   const fb = CONTENT[ctx.lang].feedback
+  const month = ctx.args[0]?.trim()
 
-  const existing = db.select().from(releases).all()
-  if (existing.length === 0) {
+  // Modo: limpar mes especifico (ex: 2026-06)
+  if (month) {
+    if (!/^\d{4}-\d{2}$/.test(month)) {
+      ctx.reply(`Usage: ${env.BOT_PREFIX}clearreleases [YYYY-MM]`)
+      return
+    }
+
+    const rows = db
+      .select()
+      .from(releases)
+      .where(like(releases.date, `${month}-%`))
+      .all()
+
+    if (rows.length === 0) {
+      ctx.reply(fb.releasesMonthNone.replace('{{month}}', month))
+      return
+    }
+
+    db.delete(releases).where(like(releases.date, `${month}-%`)).run()
+    ctx.reply(
+      fb.releasesMonthCleared
+        .replace('{{count}}', String(rows.length))
+        .replace('{{month}}', month)
+    )
+    return
+  }
+
+  // Modo: limpar tudo
+  const all = db.select().from(releases).all()
+  if (all.length === 0) {
     ctx.reply(fb.releasesClearNone)
     return
   }
 
   db.delete(releases).run()
-  ctx.reply(fb.releasesCleared.replace('{{count}}', String(existing.length)))
+  ctx.reply(fb.releasesCleared.replace('{{count}}', String(all.length)))
 }

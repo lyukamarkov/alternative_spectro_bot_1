@@ -56,10 +56,14 @@ export const CONTENT: Record<Lang, {
   feedback: {
     langSet: string
     releaseAdded: string
+    releaseAlreadyExists: string
     releaseNotFound: string
     releaseDeleted: string
     releasesCleared: string
     releasesClearNone: string
+    releasesMonthCleared: string
+    releasesMonthNone: string
+    releaseMultipleFound: string
     artistAdded: string
     artistUpdated: string
     artistNotFound: string
@@ -222,10 +226,14 @@ export const CONTENT: Record<Lang, {
     feedback: {
       langSet:        'Language set to *English (US)*.',
       releaseAdded:      'Release added (ID: #{{id}}): *{{title}}* - {{artist}} on {{date}}.',
+      releaseAlreadyExists: 'This release already exists: *{{title}}* on {{date}}.',
       releaseNotFound:   'Release #{{id}} not found.',
       releaseDeleted:    'Release deleted: *{{title}}* - {{artist}} ({{date}}).',
       releasesCleared:   '{{count}} release(s) cleared.',
       releasesClearNone: 'No releases found to clear.',
+      releasesMonthCleared: '{{count}} release(s) cleared for {{month}}.',
+      releasesMonthNone:    'No releases found for {{month}}.',
+      releaseMultipleFound: 'Multiple releases found for that title. Use the ID:\n{{list}}',
       artistAdded:       'Artist added: *{{name}}* - {{count}} releases.',
       artistUpdated:     'Artist updated: *{{name}}* - {{count}} releases.',
       artistNotFound:    'Artist not found: {{name}}.',
@@ -411,10 +419,14 @@ export const CONTENT: Record<Lang, {
     feedback: {
       langSet:        'Idioma definido para *Español (ES)*.',
       releaseAdded:      'Lanzamiento agregado (ID: #{{id}}): *{{title}}* - {{artist}} el {{date}}.',
+      releaseAlreadyExists: 'Este lanzamiento ya existe: *{{title}}* el {{date}}.',
       releaseNotFound:   'Lanzamiento #{{id}} no encontrado.',
       releaseDeleted:    'Lanzamiento eliminado: *{{title}}* - {{artist}} ({{date}}).',
       releasesCleared:   '{{count}} lanzamiento(s) eliminado(s).',
       releasesClearNone: 'No hay lanzamientos para eliminar.',
+      releasesMonthCleared: '{{count}} lanzamiento(s) eliminado(s) de {{month}}.',
+      releasesMonthNone:    'No hay lanzamientos para {{month}}.',
+      releaseMultipleFound: 'Se encontraron varios lanzamientos. Usa el ID:\n{{list}}',
       artistAdded:       'Artista agregado: *{{name}}* - {{count}} lanzamientos.',
       artistUpdated:     'Artista actualizado: *{{name}}* - {{count}} lanzamientos.',
       artistNotFound:    'Artista no encontrado: {{name}}.',
@@ -516,20 +528,20 @@ export const CONTENT: Record<Lang, {
 
 
     releases: {
-      header: '*Próximos Lanzamientos - Ruz Records*',
-      empty:  'No hay lanzamientos programados próximamente.',
+      header: '*Próximos Lançamentos - Ruz Records*',
+      empty:  'Nenhum lançamento agendado nos próximos dias.',
     },
 
     ranking: {
       header: '*Ranking de Artistas - Ruz Records*',
-      empty:  'No hay artistas en el ranking todavía.',
+      empty:  'Nenhum artista no ranking ainda.',
     },
 
     levels:
-      `*Ruz Records & PhonkList - Niveles XP*\n\n`
-      + `Gana XP estando activo en los canales de voz de nuestro Discord.\n`
-      + `Ganas *6 XP por minuto* mientras estés sin silenciar en voz.\n\n`
-      + `*Niveles de Prestigio*\n`
+      `*Ruz Records & PhonkList - Níveis XP*\n\n`
+      + `Ganhe XP sendo ativo nos canais de voz do nosso Discord.\n`
+      + `Você ganha *6 XP por minuto* enquanto estiver sem mudo em voz.\n\n`
+      + `*Marcos de Nível*\n`
       + `Nv. 1   - Apprentice\n`
       + `Nv. 10  - Aspirant\n`
       + `Nv. 20  - Rare\n`
@@ -540,35 +552,35 @@ export const CONTENT: Record<Lang, {
       + `Nv. 70  - Ascended\n`
       + `Nv. 85  - Legendary\n`
       + `Nv. 100 - Eternal\n\n`
-      + `*Bonus XP por Boost*\n`
+      + `*Bônus de XP por Boost*\n`
       + `1 boost: +5% XP | 2 boosts: +10% XP\n\n`
-      + `_Consulta tu nivel con /rank en nuestro servidor de Discord._`,
+      + `_Veja seu nível com /rank no nosso servidor do Discord._`,
 
     roles:
-      `*Ruz Records - Roles y Jerarquía*\n\n`
-      + `*Gestión*\n`
-      + `Fundador - Creador del sello y administrador\n`
-      + `Head of Operations - Supervisa las operaciones\n`
-      + `A&R Manager - Gestiona talento y estrategia\n`
-      + `Talent Scout - Recluta artistas y gestiona carreras\n`
-      + `Moderador - Aplica reglas y apoya a la comunidad\n\n`
-      + `*Niveles de Artista (por lanzamientos)*\n`
-      + `Artista Viral - Al menos 1 canción viral\n`
-      + `100+ lanzamientos\n`
-      + `70+ lanzamientos\n`
-      + `50+ lanzamientos - Premio: Regalo a domicilio\n`
-      + `35+ lanzamientos\n`
-      + `20+ lanzamientos - Premio: Campaña Ruz Challenge en TikTok\n`
-      + `10+ lanzamientos - Premio: Acceso gratuito a SUNO\n`
-      + `5+ lanzamientos  - Premio: 1 mes de Discord Nitro\n`
-      + `1+ lanzamientos  - Premio: Verificación oficial en plataformas\n`
-      + `Prospecto - Sin lanzamientos aún\n\n`
-      + `*Comunidad*\n`
-      + `Double Booster (2x boost del servidor)\n`
-      + `Single Booster (1x boost del servidor)\n`
-      + `Editor de Video & Diseñador\n`
+      `*Ruz Records - Cargos e Hierarquia*\n\n`
+      + `*Gestão*\n`
+      + `Fundador - Criador da gravadora e admin chefe\n`
+      + `Head of Operations - Supervisiona as operações\n`
+      + `Gerente A&R - Gerencia talentos e estratégia\n`
+      + `Talent Scout - Recruta artistas e gerencia carreiras\n`
+      + `Moderador - Aplica regras e apoia a comunidade\n\n`
+      + `*Níveis de Artista (por lançamentos)*\n`
+      + `Artista Viral - Ao menos 1 música viral\n`
+      + `100+ lançamentos\n`
+      + `70+ lançamentos\n`
+      + `50+ lançamentos - Recompensa: Presente entregue na sua casa\n`
+      + `35+ lançamentos\n`
+      + `20+ lançamentos - Recompensa: Campanha Ruz Challenge no TikTok\n`
+      + `10+ lançamentos - Recompensa: Acesso gratuito ao SUNO\n`
+      + `5+ lançamentos  - Recompensa: 1 mês de Discord Nitro\n`
+      + `1+ lançamentos  - Recompensa: Verificação oficial em todas as plataformas\n`
+      + `Prospecto - Sem lançamentos ainda\n\n`
+      + `*Comunidade*\n`
+      + `Double Booster (2x boost do servidor)\n`
+      + `Single Booster (1x boost do servidor)\n`
+      + `Editor de Vídeo & Designer\n`
       + `Editor de Promo\n`
-      + `Fan Exclusivo`,
+      + `Fã Exclusivo`,
 
     help:
       `*Spectro Bot - Comandos*\n\n`
@@ -600,10 +612,14 @@ export const CONTENT: Record<Lang, {
     feedback: {
       langSet:        'Idioma definido para *Português (BR)*.',
       releaseAdded:      'Lançamento adicionado (ID: #{{id}}): *{{title}}* - {{artist}} em {{date}}.',
+      releaseAlreadyExists: 'Este lançamento já existe: *{{title}}* em {{date}}.',
       releaseNotFound:   'Lançamento #{{id}} não encontrado.',
       releaseDeleted:    'Lançamento removido: *{{title}}* - {{artist}} ({{date}}).',
       releasesCleared:   '{{count}} lançamento(s) removido(s).',
       releasesClearNone: 'Nenhum lançamento encontrado para remover.',
+      releasesMonthCleared: '{{count}} lançamento(s) removido(s) de {{month}}.',
+      releasesMonthNone:    'Nenhum lançamento encontrado para {{month}}.',
+      releaseMultipleFound: 'Vários lançamentos encontrados com esse título. Use o ID:\n{{list}}',
       artistAdded:       'Artista adicionado: *{{name}}* - {{count}} lançamentos.',
       artistUpdated:     'Artista atualizado: *{{name}}* - {{count}} lançamentos.',
       artistNotFound:    'Artista não encontrado: {{name}}.',

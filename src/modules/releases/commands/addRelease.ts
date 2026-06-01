@@ -1,13 +1,13 @@
 /**
- * Comando !addrelease -- src/modules/releases/commands/addRelease.ts
+ * Comando /addrelease -- src/modules/releases/commands/addRelease.ts
  *
  * Adiciona um lancamento ao calendario. Apenas admins.
+ * Uso: /addrelease 2026-06-15 | Track Title | Artist Name
  *
- * Uso: !addrelease 2026-06-15 | Track Title | Artist Name
- *
- * O separador "|" permite titulos e artistas com espacos.
- * Data no formato YYYY-MM-DD.
+ * Nao permite duplicatas com mesmo titulo e data.
  */
+
+import { and, eq } from 'drizzle-orm'
 
 import { CONTENT } from '../../../content/index.js'
 import type { CommandContext } from '../../../core/router.js'
@@ -21,7 +21,6 @@ export function handleAddRelease(ctx: CommandContext): void {
     return
   }
 
-  // Reagrupa os args e divide por "|"
   const raw = ctx.args.join(' ')
   const parts = raw.split('|').map((s) => s.trim())
 
@@ -32,9 +31,26 @@ export function handleAddRelease(ctx: CommandContext): void {
 
   const [date, title, artist] = parts as [string, string, string]
 
-  // Valida formato da data
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    ctx.reply(`Invalid date format. Use YYYY-MM-DD (ex: 2026-06-15).`)
+    ctx.reply('Invalid date format. Use YYYY-MM-DD (ex: 2026-06-15).')
+    return
+  }
+
+  const fb = CONTENT[ctx.lang].feedback
+
+  // Verifica duplicata por data + titulo
+  const existing = db
+    .select()
+    .from(releases)
+    .where(and(eq(releases.date, date), eq(releases.title, title)))
+    .get()
+
+  if (existing) {
+    ctx.reply(
+      fb.releaseAlreadyExists
+        .replace('{{title}}', title)
+        .replace('{{date}}', date)
+    )
     return
   }
 
@@ -45,7 +61,6 @@ export function handleAddRelease(ctx: CommandContext): void {
     .returning({ id: releases.id })
     .get()
 
-  const fb = CONTENT[ctx.lang].feedback
   ctx.reply(
     fb.releaseAdded
       .replace('{{id}}', String(row.id))
