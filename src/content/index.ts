@@ -113,15 +113,17 @@ export const CONTENT: Record<Lang, {
       `_- Raul, Founder_`,
 
     rules:
-      `*Ruz Records - Community Rules*\n\n` +
-      `*1. Respect is non-negotiable*\n` +
-      `Treat every member with respect. Harassment, hate speech, and discrimination will not be tolerated.\n\n` +
-      `*2. No malicious content*\n` +
+      `*Ruz Records - Community Rules*\n` +
+      `_These rules apply to all members, without exception._\n\n` +
+      `*Respect is non-negotiable*\n` +
+      `Treat every member with respect. Harassment, hate speech, and discrimination of any kind will not be tolerated.\n\n` +
+      `*No malicious content*\n` +
       `Sharing links or files containing viruses, malware, or scam material results in an immediate and permanent ban.\n\n` +
-      `*3. Keep it organized*\n` +
-      `Post content in the correct channel. An organized community benefits everyone.\n\n` +
-      `*4. Constructive collaboration only*\n` +
-      `Feedback must be professional and respectful. We are here to build - not to tear down.`,
+      `*Keep channels clean*\n` +
+      `Post content in the correct channel. An organized server benefits everyone.\n\n` +
+      `*Constructive collaboration only*\n` +
+      `Feedback must be professional and respectful. We are here to build - not to tear down.\n\n` +
+      `_Need help? Tag a @Moderator or reach out directly to the @Founder for urgent matters._`,
 
     links:
       `*RUZ RECORDS - OFFICIAL LINKS*\n\n` +
@@ -156,10 +158,10 @@ export const CONTENT: Record<Lang, {
 
 
     releaseNotification:
-      `🎵 *New Release - Ruz Records*\n\n`
+      `*New Release - Ruz Records*\n\n`
       + `*{{title}}*\n`
       + `{{artist}}\n\n`
-      + `Out now on all streaming platforms! 🔥\n`
+      + `Out now on all streaming platforms!\n`
       + `_Search it, stream it, share it._`,
 
     releases: {
@@ -178,87 +180,87 @@ export const CONTENT: Record<Lang, {
       `*Ruz Records & PhonkList - XP Levels*\n\n`
       + `Earn XP by being active in our Discord voice channels.\n`
       + `You earn *6 XP per minute* while unmuted in a voice channel.\n\n`
-      + `*Level Milestones*\n`
-      + `Lv. 1   - Apprentice\n`
-      + `Lv. 10  - Aspirant\n`
-      + `Lv. 20  - Rare\n`
-      + `Lv. 30  - Epic\n`
-      + `Lv. 40  - Pro\n`
-      + `Lv. 50  - Elite\n`
-      + `Lv. 60  - Mythic\n`
-      + `Lv. 70  - Ascended\n`
-      + `Lv. 85  - Legendary\n`
-      + `Lv. 100 - Eternal\n\n`
+      + `*Prestige Levels & Roles*\n`
+      + `Lv. 1   - @Apprentice Member\n`
+      + `Lv. 10  - @Aspirant Member\n`
+      + `Lv. 20  - @Rare Member\n`
+      + `Lv. 30  - @Epic Member\n`
+      + `Lv. 40  - @PRO Member\n`
+      + `Lv. 50  - @Elite Member\n`
+      + `Lv. 60  - @Mythic Member\n`
+      + `Lv. 70  - @Ascended Member\n`
+      + `Lv. 85  - @Legendary Member\n`
+      + `Lv. 100 - @Eternal Member\n\n`
       + `*Booster Bonus XP*\n`
-      + `1 boost: +5% XP | 2 boosts: +10% XP\n\n`
-      + `_Check your level with /rank on our Discord server._`,
+      + `@Booster: +5% XP | @Double Booster: +10% XP\n\n`
+      + `_Check your progress with /rank and the server leaderboard with /leaderboard on our Discord._`,
 
     roles:
-      `*Ruz Records - Roles & Hierarchy*\n\n`
-      + `*Management*\n`
-      + `Founder - Label creator & chief admin\n`
-      + `Head of Operations - Oversees label operations\n`
-      + `A&R Manager - Manages talent & label strategy\n`
-      + `Talent Scout - Recruits artists & manages careers\n`
-      + `Moderator - Enforces rules & supports community\n\n`
-      + `*Artist Tiers (by releases)*\n`
-      + `Viral Artist - At least 1 viral song\n`
-      + `100+ releases\n`
-      + `70+ releases\n`
-      + `50+ releases - Reward: Gift delivered to your home\n`
-      + `35+ releases\n`
-      + `20+ releases - Reward: Ruz Challenge TikTok campaign\n`
-      + `10+ releases - Reward: Free SUNO access\n`
-      + `5+ releases  - Reward: 1 month Discord Nitro\n`
-      + `1+ releases  - Reward: Official verification badge\n`
-      + `Prospect - No releases yet\n\n`
-      + `*Community*\n`
-      + `Double Booster (2x server boost)\n`
-      + `Single Booster (1x server boost)\n`
-      + `Video Editor & Designer\n`
-      + `Promo Editor\n`
-      + `Exclusive Fan`,
+      `*Ruz Records & PhonkList - Official Roles*\n\n`
+      + `*Management Roles*\n`
+      + `@Founder - Official creator of the label and chief administrator of the server.\n`
+      + `@Head Ops - Head of Operations. Responsible for overseeing label operations.\n`
+      + `@Head A&R - Manages and provides support to the A&R team and assists in strategic management.\n`
+      + `@A&R - Recruit new talent for the label and manage the label's careers.\n`
+      + `@Moderator - Moderates the server, enforces rules, and supports the community.\n\n`
+      + `*Artist Roles (by songs released)*\n`
+      + `@Hitmarker - Rising artists with at least one viral song in the month.\n`
+      + `@Eternal Artist - 100 songs. Reward: TBA\n`
+      + `@Legendary Artist - 70 songs. Reward: TBA\n`
+      + `@Mythic Artist - 50 songs. Reward: A gift delivered to your home.\n`
+      + `@Ascended Artist - 35 songs. Reward: TBA\n`
+      + `@Heroic Artist - 20 songs. Reward: Choose one track for a Ruz Challenge (exclusive TikTok campaign with 100+ editors).\n`
+      + `@Epic Artist - 10 songs. Reward: Free and exclusive SUNO access from Ruz Records.\n`
+      + `@Rare Artist - 5 songs. Reward: 1 month of Discord Nitro.\n`
+      + `@Uncommon Artist - 1 song. Reward: Official artist verification badge across all platforms.\n`
+      + `@Common Artist - No releases yet.\n\n`
+      + `*Community & Support*\n`
+      + `@Double Booster - Boosted the server twice.\n`
+      + `@Booster - Boosted the server once.\n`
+      + `@PRO Editor - Label's exclusive Video Editors & Designers.\n`
+      + `@Promo Editor - Label's Promo Editors.\n`
+      + `@Exclusive Fan - Label's exclusive fans.`,
 
     promoMessages: {
       spotify_playlist:
-        `🎵 *Ruz Records - Official Playlist*\n\n`
+        `*Ruz Records - Official Playlist*\n\n`
         + `All our artists, all our releases -in one place.\n`
-        + `Follow the playlist and stay up to date with every drop! 🔥\n\n`
+        + `Follow the playlist and stay up to date with every drop!\n\n`
         + `https://open.spotify.com/playlist/0WIxKjXOVe6eR6yunMyfM3`,
       spotify_label:
-        `🎵 *Ruz Records on Spotify*\n\n`
+        `*Ruz Records on Spotify*\n\n`
         + `Follow our official label profile and discover every release from our roster.\n\n`
         + `https://open.spotify.com/user/31syarnxagcqd4lnvdkeafikx6zy`,
       youtube_ruz:
-        `▶️ *Ruz Records on YouTube*\n\n`
-        + `Subscribe to our channel! Exclusive content, music videos, and behind-the-scenes from the label. 🎬\n\n`
+        `*Ruz Records on YouTube*\n\n`
+        + `Subscribe to our channel! Exclusive content, music videos, and behind-the-scenes from the label.\n\n`
         + `https://www.youtube.com/@RuzRec`,
       instagram:
-        `📸 *Ruz Records on Instagram*\n\n`
-        + `Follow @ruzrecords for the latest news, release announcements, and exclusive moments! 📲\n\n`
+        `*Ruz Records on Instagram*\n\n`
+        + `Follow @ruzrecords for the latest news, release announcements, and exclusive moments!\n\n`
         + `https://www.instagram.com/ruzrecords`,
       tiktok_ruz:
-        `🎵 *Ruz Records on TikTok*\n\n`
-        + `Follow us! Trending sounds, new releases, and exclusive clips from the Ruz Records universe. 🔥\n\n`
+        `*Ruz Records on TikTok*\n\n`
+        + `Follow us! Trending sounds, new releases, and exclusive clips from the Ruz Records universe.\n\n`
         + `https://www.tiktok.com/@ruzrecords`,
       phonklist_youtube:
-        `▶️ *PhonkList -Official Promoter*\n\n`
+        `*PhonkList -Official Promoter*\n\n`
         + `Subscribe to PhonkList on YouTube -the biggest Phonk & Brazilian Phonk promoter,\n`
-        + `operating in full synergy with Ruz Records. 🎧\n\n`
+        + `operating in full synergy with Ruz Records.\n\n`
         + `https://www.youtube.com/@PhonkListYT`,
       phonklist_tiktok:
-        `🎵 *PhonkList on TikTok*\n\n`
-        + `Follow PhonkList -the official Ruz Records promoter on the platform where Phonk lives. 🔥\n\n`
+        `*PhonkList on TikTok*\n\n`
+        + `Follow PhonkList -the official Ruz Records promoter on the platform where Phonk lives.\n\n`
         + `https://www.tiktok.com/@phonklist_`,
       telegram:
-        `💬 *Ruz Records on Telegram*\n\n`
+        `*Ruz Records on Telegram*\n\n`
         + `Join our Telegram channel for global updates, announcements, and direct contact with the label.\n\n`
         + `https://t.me/RuzRecords`,
     },
 
     help:
       `*Spectro Bot - Commands*\n\n`
-      + `📋 *Public Commands*\n`
+      + `*Public Commands*\n`
       + `*${env.BOT_PREFIX}menu* - Quick command list. Add _us_, _es_ or _br_ to change the group language.\n`
       + `*${env.BOT_PREFIX}about* - About Ruz Records: who we are and what we do.\n`
       + `*${env.BOT_PREFIX}rules* - Community rules for this group.\n`
@@ -269,7 +271,7 @@ export const CONTENT: Record<Lang, {
       + `_Type *${env.BOT_PREFIX}help* at any time to see this list._`,
 
     adminHelp:
-      `⚙️ *Admin Commands*\n`
+      `*Admin Commands*\n`
       + `*${env.BOT_PREFIX}group on/off* - Activate or deactivate the bot in this group.\n`
       + `*${env.BOT_PREFIX}welcome on/off* - Enable or disable welcome messages for new members.\n`
       + `*${env.BOT_PREFIX}menu us/es/br* - Change the group language.\n`
@@ -305,27 +307,45 @@ export const CONTENT: Record<Lang, {
       welcomeOnAlready:    'Welcome messages are already enabled.',
       welcomeOffAlready:   'Welcome messages are already disabled.',
       welcomeNoPermission: 'Only bot admins can change this setting.',
-      welcomeMsg:     'Welcome, @{{mention}}! 👋 Glad to have you here.',
+      welcomeMsg:     'Welcome, @{{mention}}! Glad to have you here.',
     },
     labelrules:
-      `*Ruz Records - Label Rules*\n\n` +
-      `*1. Accepted genres*\n` +
-      `Phonk, Brazilian Phonk, Brazilian Funk (digital scene), Hardstyle/Hardtekk.\n` +
-      `_Not accepted: conventional Funk (classic 150BPM, Mandelao, Consciente)._\n\n` +
-      `*2. Rights*\n` +
-      `Per-track agreement - not exclusive. You remain free to release with other labels.\n\n` +
-      `*3. Audio*\n` +
-      `WAV 24-bit only. Min. 2 alternative speed versions.\n` +
-      `_Order: Original > Slowed > Super Slowed > Ultra Slowed > Sped Up._\n\n` +
-      `*4. Royalties*\n` +
-      `50/50 split after recoupable costs.\n` +
-      `_Recoupable = label investment. Never a personal debt to the artist._\n\n` +
-      `*5. Deadlines*\n` +
-      `Main release (with pre-save): 20-30 days.\n` +
-      `Quick release: 10 days.\n\n` +
-      `*6. Activity*\n` +
-      `Max 3 months between releases to maintain full label support.\n\n` +
-      `_Full rules on our Discord: #label-rules_`,
+      `*Ruz Records - Label Rules & Guidelines*\n` +
+      `_Reading and complying with all rules is MANDATORY to release with us._\n\n` +
+      `*1. Accepted Genres*\n` +
+      `Phonk & Brazilian Phonk (all subgenres: Drift, Aggressive, Chill, etc.), Brazilian Funk digital scene (Automotivo, Assombrado, Slide, Ritmada, Dark Funk, Chill Funk, Bounce Funk, Yuzak/JMilton styles), Hardstyle & Hardtekk.\n` +
+      `! NOT accepted: conventional Funk (150BPM classic, Mandelão, Consciente).\n\n` +
+      `*2. Master Rights*\n` +
+      `Per-track agreement - not an exclusive artist contract. You remain free to release with other labels. Formalized via Artist Clearance or direct authorization through our distributor.\n\n` +
+      `*3. Technical Requirements*\n` +
+      `- WAV 24-bit mandatory for all audio files.\n` +
+      `- Minimum 2 alternative speed versions (BPM steps of 10-20).\n` +
+      `- Tracklist order: Original > Slowed > Super Slowed > Ultra Slowed > Sped Up.\n` +
+      `- Keep your Stems - the label may request them for remixes or marketing.\n\n` +
+      `*4 & 5. Royalty Split & Recoupable Costs*\n` +
+      `50% Label / 50% Artist after recoupable cost. Covers: distribution, taxes, Cover Art, visualizers, PhonkList promotion, Content ID, and all marketing.\n` +
+      `DistroKid (regressive by Slot): Level 1: $150 | Level 2: $115 | Level 3: $80 | Level 4: $50 USD.\n` +
+      `SoundOn: fixed $50 USD per release.\n\n` +
+      `*6. Split Mechanics*\n` +
+      `- Recoupable cost applies ONLY to the main track.\n` +
+      `- Alternative versions (Slowed, Sped Up, etc.) generate your 50% immediately - no cost attached.\n` +
+      `- If a track doesn't cover costs: Ruz Records absorbs the loss. No debt for the artist.\n` +
+      `- After full cost recovery: 50/50 applies to the main track automatically.\n\n` +
+      `*7. Deadlines & Marketing*\n` +
+      `- Main release (with pre-save & pitching): deliver 20-30 days in advance.\n` +
+      `- Quick release (no pre-save): minimum 10 days in advance.\n` +
+      `- Cover Art produced by the label. Via SoundOn: no third-party copyrights (anime, logos, movies).\n` +
+      `- We expect at least 5 posts/reels (Instagram/TikTok) during the release window.\n\n` +
+      `*8. Payment Requirements*\n` +
+      `DistroKid: active account required for automatic splits. Without one: $10 USD/year platform fee deducted from your royalties.\n\n` +
+      `*9. Warranties & Samples*\n` +
+      `You guarantee all samples are legally cleared. Copyright strikes or legal disputes from unauthorized samples are your full responsibility. The label may withhold royalties until resolved.\n\n` +
+      `*10. Artist Activity*\n` +
+      `Maximum 3 months between releases to maintain full label support, marketing priority, and editorial pitching.\n\n` +
+      `*11. Payment Timeline*\n` +
+      `DSPs take 60-90 days to process streams. Payments begin after the recoupable cost is recovered. Both DistroKid and SoundOn handle splits automatically once funds clear.\n\n` +
+      `*12. YouTube Content ID & Whitelist*\n` +
+      `SoundOn: Content ID enabled by default. DistroKid: enabled manually after strong performance. If you receive a claim on your own YouTube channel for your track - send your channel link and we'll whitelist it for free.`,
   },
 
   // -------------------------------------------------------------------------
@@ -356,15 +376,17 @@ export const CONTENT: Record<Lang, {
       `_- Raul, Fundador_`,
 
     rules:
-      `*Ruz Records - Reglas de la Comunidad*\n\n` +
-      `*1. El respeto es innegociable*\n` +
-      `Trata a cada miembro con respeto. El acoso, el discurso de odio y la discriminación no serán tolerados.\n\n` +
-      `*2. Sin contenido malicioso*\n` +
+      `*Ruz Records - Reglas de la Comunidad*\n` +
+      `_Estas reglas aplican a todos los miembros, sin excepción._\n\n` +
+      `*El respeto es innegociable*\n` +
+      `Trata a cada miembro con respeto. El acoso, el discurso de odio y la discriminación de cualquier tipo no serán tolerados.\n\n` +
+      `*Sin contenido malicioso*\n` +
       `Compartir links o archivos con virus, malware o estafas resulta en una prohibición inmediata y permanente.\n\n` +
-      `*3. Mantén el orden*\n` +
-      `Publica el contenido en el canal correcto. Una comunidad organizada beneficia a todos.\n\n` +
-      `*4. Colaboracion constructiva*\n` +
-      `Los comentarios deben ser profesionales y respetuosos. Estamos aquí para construir - no para destruir.`,
+      `*Mantén los canales limpios*\n` +
+      `Publica el contenido en el canal correcto. Un servidor organizado beneficia a todos.\n\n` +
+      `*Colaboración constructiva únicamente*\n` +
+      `Los comentarios deben ser profesionales y respetuosos. Estamos aquí para construir - no para destruir.\n\n` +
+      `_¿Necesitas ayuda? Menciona a un @Moderator o contacta directamente al @Founder para asuntos urgentes._`,
 
     links:
       `*RUZ RECORDS - LINKS OFICIALES*\n\n` +
@@ -399,10 +421,10 @@ export const CONTENT: Record<Lang, {
 
 
     releaseNotification:
-      `🎵 *Nuevo Lanzamiento - Ruz Records*\n\n`
+      `*Nuevo Lanzamiento - Ruz Records*\n\n`
       + `*{{title}}*\n`
       + `{{artist}}\n\n`
-      + `¡Ya disponible en todas las plataformas! 🔥\n`
+      + `¡Ya disponible en todas las plataformas!\n`
       + `_Búscalo, escúchalo y compártelo._`,
 
     releases: {
@@ -421,87 +443,87 @@ export const CONTENT: Record<Lang, {
       `*Ruz Records & PhonkList - Niveles XP*\n\n`
       + `Gana XP estando activo en los canales de voz de nuestro Discord.\n`
       + `Ganas *6 XP por minuto* mientras estés sin silenciar en voz.\n\n`
-      + `*Niveles de Prestigio*\n`
-      + `Nv. 1   - Apprentice\n`
-      + `Nv. 10  - Aspirant\n`
-      + `Nv. 20  - Rare\n`
-      + `Nv. 30  - Epic\n`
-      + `Nv. 40  - Pro\n`
-      + `Nv. 50  - Elite\n`
-      + `Nv. 60  - Mythic\n`
-      + `Nv. 70  - Ascended\n`
-      + `Nv. 85  - Legendary\n`
-      + `Nv. 100 - Eternal\n\n`
+      + `*Niveles y Cargos de Prestigio*\n`
+      + `Nv. 1   - @Apprentice Member\n`
+      + `Nv. 10  - @Aspirant Member\n`
+      + `Nv. 20  - @Rare Member\n`
+      + `Nv. 30  - @Epic Member\n`
+      + `Nv. 40  - @PRO Member\n`
+      + `Nv. 50  - @Elite Member\n`
+      + `Nv. 60  - @Mythic Member\n`
+      + `Nv. 70  - @Ascended Member\n`
+      + `Nv. 85  - @Legendary Member\n`
+      + `Nv. 100 - @Eternal Member\n\n`
       + `*Bonus XP por Boost*\n`
-      + `1 boost: +5% XP | 2 boosts: +10% XP\n\n`
-      + `_Consulta tu nivel con /rank en nuestro servidor de Discord._`,
+      + `@Booster: +5% XP | @Double Booster: +10% XP\n\n`
+      + `_Consulta tu progreso con /rank y el ranking del servidor con /leaderboard en nuestro Discord._`,
 
     roles:
-      `*Ruz Records - Roles y Jerarquía*\n\n`
-      + `*Gestión*\n`
-      + `Fundador - Creador del sello y administrador\n`
-      + `Head of Operations - Supervisa las operaciones\n`
-      + `A&R Manager - Gestiona talento y estrategia\n`
-      + `Talent Scout - Recluta artistas y gestiona carreras\n`
-      + `Moderador - Aplica reglas y apoya a la comunidad\n\n`
-      + `*Niveles de Artista (por lanzamientos)*\n`
-      + `Artista Viral - Al menos 1 canción viral\n`
-      + `100+ lanzamientos\n`
-      + `70+ lanzamientos\n`
-      + `50+ lanzamientos - Premio: Regalo a domicilio\n`
-      + `35+ lanzamientos\n`
-      + `20+ lanzamientos - Premio: Campaña Ruz Challenge en TikTok\n`
-      + `10+ lanzamientos - Premio: Acceso gratuito a SUNO\n`
-      + `5+ lanzamientos  - Premio: 1 mes de Discord Nitro\n`
-      + `1+ lanzamientos  - Premio: Verificación oficial en plataformas\n`
-      + `Prospecto - Sin lanzamientos aún\n\n`
-      + `*Comunidad*\n`
-      + `Double Booster (2x boost del servidor)\n`
-      + `Single Booster (1x boost del servidor)\n`
-      + `Editor de Video & Diseñador\n`
-      + `Editor de Promo\n`
-      + `Fan Exclusivo`,
+      `*Ruz Records & PhonkList - Roles Oficiales*\n\n`
+      + `*Roles de Gestión*\n`
+      + `@Founder - Creador oficial del sello y administrador principal del servidor.\n`
+      + `@Head Ops - Head of Operations. Responsable de supervisar las operaciones del sello.\n`
+      + `@Head A&R - Gestiona y apoya al equipo A&R y asiste en la gestión estratégica del sello.\n`
+      + `@A&R - Recluta nuevos talentos para el sello y gestiona las carreras de los artistas.\n`
+      + `@Moderator - Modera el servidor, aplica las reglas y apoya a la comunidad.\n\n`
+      + `*Roles de Artista (por canciones lanzadas)*\n`
+      + `@Hitmarker - Artistas en ascenso con al menos una canción viral en el mes.\n`
+      + `@Eternal Artist - 100 canciones. Premio: TBA\n`
+      + `@Legendary Artist - 70 canciones. Premio: TBA\n`
+      + `@Mythic Artist - 50 canciones. Premio: Un regalo entregado en tu domicilio.\n`
+      + `@Ascended Artist - 35 canciones. Premio: TBA\n`
+      + `@Heroic Artist - 20 canciones. Premio: Elige una pista para un Ruz Challenge (campaña exclusiva en TikTok con más de 100 editores).\n`
+      + `@Epic Artist - 10 canciones. Premio: Acceso gratuito y exclusivo a SUNO de parte de Ruz Records.\n`
+      + `@Rare Artist - 5 canciones. Premio: 1 mes de Discord Nitro.\n`
+      + `@Uncommon Artist - 1 canción. Premio: Insignia oficial de verificación de artista en todas las plataformas.\n`
+      + `@Common Artist - Sin lanzamientos aún.\n\n`
+      + `*Comunidad y Soporte*\n`
+      + `@Double Booster - Boosteo el servidor dos veces.\n`
+      + `@Booster - Boosteo el servidor una vez.\n`
+      + `@PRO Editor - Editores de Video y Diseñadores exclusivos del sello.\n`
+      + `@Promo Editor - Editores de Promo del sello.\n`
+      + `@Exclusive Fan - Fans exclusivos del sello.`,
 
     promoMessages: {
       spotify_playlist:
-        `🎵 *Ruz Records - Playlist Oficial*\n\n`
+        `*Ruz Records - Playlist Oficial*\n\n`
         + `Todos nuestros artistas, todos nuestros lanzamientos -en un solo lugar.\n`
-        + `¡Sigue la playlist y no te pierdas ningún estreno! 🔥\n\n`
+        + `¡Sigue la playlist y no te pierdas ningún estreno!\n\n`
         + `https://open.spotify.com/playlist/0WIxKjXOVe6eR6yunMyfM3`,
       spotify_label:
-        `🎵 *Ruz Records en Spotify*\n\n`
+        `*Ruz Records en Spotify*\n\n`
         + `Sigue el perfil oficial de nuestro sello y descubre todos los lanzamientos de nuestros artistas.\n\n`
         + `https://open.spotify.com/user/31syarnxagcqd4lnvdkeafikx6zy`,
       youtube_ruz:
-        `▶️ *Ruz Records en YouTube*\n\n`
-        + `¡Suscríbete! Contenido exclusivo, videoclips y detrás de cámaras del sello. 🎬\n\n`
+        `*Ruz Records en YouTube*\n\n`
+        + `¡Suscríbete! Contenido exclusivo, videoclips y detrás de cámaras del sello.\n\n`
         + `https://www.youtube.com/@RuzRec`,
       instagram:
-        `📸 *Ruz Records en Instagram*\n\n`
-        + `¡Sigue @ruzrecords para las últimas noticias, anuncios de lanzamientos y momentos exclusivos! 📲\n\n`
+        `*Ruz Records en Instagram*\n\n`
+        + `¡Sigue @ruzrecords para las últimas noticias, anuncios de lanzamientos y momentos exclusivos!\n\n`
         + `https://www.instagram.com/ruzrecords`,
       tiktok_ruz:
-        `🎵 *Ruz Records en TikTok*\n\n`
-        + `¡Síguenos! Sonidos en tendencia, nuevos lanzamientos y clips exclusivos del universo Ruz Records. 🔥\n\n`
+        `*Ruz Records en TikTok*\n\n`
+        + `¡Síguenos! Sonidos en tendencia, nuevos lanzamientos y clips exclusivos del universo Ruz Records.\n\n`
         + `https://www.tiktok.com/@ruzrecords`,
       phonklist_youtube:
-        `▶️ *PhonkList -Promotora Oficial*\n\n`
+        `*PhonkList -Promotora Oficial*\n\n`
         + `¡Suscríbete a PhonkList en YouTube -el mayor promotor de Phonk & Brazilian Phonk,\n`
-        + `operando en total sinergia con Ruz Records! 🎧\n\n`
+        + `operando en total sinergia con Ruz Records!\n\n`
         + `https://www.youtube.com/@PhonkListYT`,
       phonklist_tiktok:
-        `🎵 *PhonkList en TikTok*\n\n`
-        + `¡Sigue a PhonkList -la promotora oficial de Ruz Records en la plataforma donde vive el Phonk! 🔥\n\n`
+        `*PhonkList en TikTok*\n\n`
+        + `¡Sigue a PhonkList -la promotora oficial de Ruz Records en la plataforma donde vive el Phonk!\n\n`
         + `https://www.tiktok.com/@phonklist_`,
       telegram:
-        `💬 *Ruz Records en Telegram*\n\n`
+        `*Ruz Records en Telegram*\n\n`
         + `Únete a nuestro canal para actualizaciones globales, anuncios y contacto directo con el sello.\n\n`
         + `https://t.me/RuzRecords`,
     },
 
     help:
       `*Spectro Bot - Comandos*\n\n`
-      + `📋 *Comandos Públicos*\n`
+      + `*Comandos Públicos*\n`
       + `*${env.BOT_PREFIX}menu* - Lista rápida de comandos. Agrega _us_, _es_ o _br_ para cambiar el idioma.\n`
       + `*${env.BOT_PREFIX}about* - Sobre Ruz Records: quiénes somos y qué hacemos.\n`
       + `*${env.BOT_PREFIX}rules* - Reglas de la comunidad para este grupo.\n`
@@ -516,7 +538,7 @@ export const CONTENT: Record<Lang, {
       + `_Type *${env.BOT_PREFIX}help* at any time to see this list._`,
 
     adminHelp:
-      `⚙️ *Comandos Admin*\n`
+      `*Comandos Admin*\n`
       + `*${env.BOT_PREFIX}group on/off* - Activar o desactivar el bot en este grupo.\n`
       + `*${env.BOT_PREFIX}welcome on/off* - Activar o desactivar mensajes de bienvenida.\n`
       + `*${env.BOT_PREFIX}menu us/es/br* - Cambiar el idioma del grupo.\n`
@@ -552,27 +574,45 @@ export const CONTENT: Record<Lang, {
       welcomeOnAlready:    'Los mensajes de bienvenida ya están activados.',
       welcomeOffAlready:   'Los mensajes de bienvenida ya están desactivados.',
       welcomeNoPermission: 'Solo los admins del bot pueden cambiar esta configuración.',
-      welcomeMsg:     'Bienvenido/a, @{{mention}}! 👋 Nos alegra tenerte aquí.',
+      welcomeMsg:     'Bienvenido/a, @{{mention}}! Nos alegra tenerte aquí.',
     },
     labelrules:
-      `*Ruz Records - Reglas del Contrato*\n\n` +
-      `*1. Géneros aceptados*\n` +
-      `Phonk, Brazilian Phonk, Funk brasileño (escena digital), Hardstyle/Hardtekk.\n` +
-      `_No aceptados: Funk convencional (150BPM clásico, Mandelao, Consciente)._\n\n` +
-      `*2. Derechos*\n` +
-      `Acuerdo por pista - no exclusivo. Sigues siendo libre de lanzar con otros sellos.\n\n` +
-      `*3. Audio*\n` +
-      `Solo WAV 24-bit. Min. 2 versiones de velocidad alternativas.\n` +
-      `_Orden: Original > Slowed > Super Slowed > Ultra Slowed > Sped Up._\n\n` +
-      `*4. Regalías*\n` +
-      `División 50/50 después de costos recuperables.\n` +
-      `_Recuperable = inversión del sello. Nunca una deuda personal del artista._\n\n` +
-      `*5. Plazos*\n` +
-      `Lanzamiento principal (con pre-save): 20-30 días.\n` +
-      `Lanzamiento rápido: 10 días.\n\n` +
-      `*6. Actividad*\n` +
-      `Máximo 3 meses entre lanzamientos para mantener el apoyo completo del sello.\n\n` +
-      `_Reglas completas en nuestro Discord: #label-rules_`,
+      `*Ruz Records - Reglas y Directrices del Contrato*\n` +
+      `_Leer y cumplir todas las reglas es OBLIGATORIO para lanzar con nosotros._\n\n` +
+      `*1. Géneros Aceptados*\n` +
+      `Phonk & Brazilian Phonk (todos los subgéneros: Drift, Aggressive, Chill, etc.), Funk brasileño digital (Automotivo, Assombrado, Slide, Ritmada, Dark Funk, Chill Funk, Bounce Funk, estilos Yuzak/JMilton), Hardstyle & Hardtekk.\n` +
+      `! NO aceptados: Funk convencional (150BPM clásico, Mandelão, Consciente).\n\n` +
+      `*2. Derechos de Master*\n` +
+      `Acuerdo por pista - no es un contrato de exclusividad de artista. Sigues siendo libre de lanzar con otros sellos. Se formaliza mediante Artist Clearance o autorización directa a través de nuestra distribuidora.\n\n` +
+      `*3. Requisitos Técnicos*\n` +
+      `- WAV 24-bit obligatorio para todos los archivos de audio.\n` +
+      `- Mínimo 2 versiones alternativas de velocidad (incrementos de 10-20 BPM).\n` +
+      `- Orden de la tracklist: Original > Slowed > Super Slowed > Ultra Slowed > Sped Up.\n` +
+      `- Guarda tus Stems - el sello puede solicitarlos para remixes o marketing.\n\n` +
+      `*4 & 5. Regalías y Costos Recuperables*\n` +
+      `50% Sello / 50% Artista tras el costo recuperable. Cubre: distribución, impuestos, Cover Art, visualizers, PhonkList, Content ID y todo el marketing.\n` +
+      `DistroKid (regresivo por Slot): Nivel 1: $150 | Nivel 2: $115 | Nivel 3: $80 | Nivel 4: $50 USD.\n` +
+      `SoundOn: $50 USD fijo por lanzamiento.\n\n` +
+      `*6. Dinámica de División*\n` +
+      `- El costo recuperable aplica SOLO a la pista principal.\n` +
+      `- Las versiones alternativas (Slowed, Sped Up, etc.) generan tu 50% de inmediato - sin costo asociado.\n` +
+      `- Si la pista no cubre los costos: Ruz Records absorbe la pérdida. Sin deuda para el artista.\n` +
+      `- Tras la recuperación total de costos: 50/50 se aplica automáticamente en la pista principal.\n\n` +
+      `*7. Plazos y Marketing*\n` +
+      `- Lanzamiento principal (con pre-save y pitching): entregar con 20-30 días de anticipación.\n` +
+      `- Lanzamiento rápido (sin pre-save): mínimo 10 días de anticipación.\n` +
+      `- Cover Art producida por el sello. Via SoundOn: sin derechos de terceros (anime, logos, películas).\n` +
+      `- Esperamos al menos 5 posts/reels (Instagram/TikTok) durante el período de lanzamiento.\n\n` +
+      `*8. Requisitos de Pago*\n` +
+      `DistroKid: se requiere cuenta activa para splits automáticos. Sin cuenta: $10 USD/año deducidos de tus regalías.\n\n` +
+      `*9. Garantías y Samples*\n` +
+      `Garantizas que todos los samples están legalmente autorizados. Copyright strikes o disputas legales por samples no autorizados son tu total responsabilidad. El sello puede retener regalías hasta resolver.\n\n` +
+      `*10. Actividad del Artista*\n` +
+      `Máximo 3 meses entre lanzamientos para mantener el soporte completo del sello, prioridad en marketing y pitching editorial.\n\n` +
+      `*11. Calendario de Pagos*\n` +
+      `Las plataformas tardan 60-90 días en procesar streams. Los pagos inician tras recuperar el costo recuperable. DistroKid y SoundOn gestionan los splits automáticamente al liberar los fondos.\n\n` +
+      `*12. YouTube Content ID & Whitelist*\n` +
+      `SoundOn: Content ID activado por defecto. DistroKid: activado manualmente tras buen desempeño. Si recibes un claim en tu canal de YouTube por tu propia canción - envía el link de tu canal y lo liberaremos gratis.`,
   },
 
   // -------------------------------------------------------------------------
@@ -603,15 +643,17 @@ export const CONTENT: Record<Lang, {
       `_- Raul, Fundador_`,
 
     rules:
-      `*Ruz Records - Regras da Comunidade*\n\n` +
-      `*1. Respeito é inegociável*\n` +
-      `Trate cada membro com respeito. Assédio, discurso de ódio e discriminação não serão tolerados.\n\n` +
-      `*2. Sem conteúdo malicioso*\n` +
+      `*Ruz Records - Regras da Comunidade*\n` +
+      `_Estas regras se aplicam a todos os membros, sem exceção._\n\n` +
+      `*Respeito é inegociável*\n` +
+      `Trate cada membro com respeito. Assédio, discurso de ódio e discriminação de qualquer tipo não serão tolerados.\n\n` +
+      `*Sem conteúdo malicioso*\n` +
       `Compartilhar links ou arquivos com vírus, malware ou golpes resulta em banimento imediato e permanente.\n\n` +
-      `*3. Mantenha a organização*\n` +
-      `Poste o conteúdo no canal correto. Uma comunidade organizada beneficia a todos.\n\n` +
-      `*4. Colaboração construtiva*\n` +
-      `O feedback deve ser profissional e respeitoso. Estamos aqui para construir - não para destruir.`,
+      `*Mantenha os canais limpos*\n` +
+      `Poste o conteúdo no canal correto. Um servidor organizado beneficia a todos.\n\n` +
+      `*Colaboração construtiva apenas*\n` +
+      `O feedback deve ser profissional e respeitoso. Estamos aqui para construir - não para destruir.\n\n` +
+      `_Precisa de ajuda? Marque um @Moderator ou fale diretamente com o @Founder para assuntos urgentes._`,
 
     links:
       `*RUZ RECORDS - LINKS OFICIAIS*\n\n` +
@@ -646,10 +688,10 @@ export const CONTENT: Record<Lang, {
 
 
     releaseNotification:
-      `🎵 *Novo Lançamento - Ruz Records*\n\n`
+      `*Novo Lançamento - Ruz Records*\n\n`
       + `*{{title}}*\n`
       + `{{artist}}\n\n`
-      + `Disponível agora em todas as plataformas! 🔥\n`
+      + `Disponível agora em todas as plataformas!\n`
       + `_Procura, ouve e compartilha._`,
 
     releases: {
@@ -668,87 +710,87 @@ export const CONTENT: Record<Lang, {
       `*Ruz Records & PhonkList - Níveis XP*\n\n`
       + `Ganhe XP sendo ativo nos canais de voz do nosso Discord.\n`
       + `Você ganha *6 XP por minuto* enquanto estiver sem mudo em voz.\n\n`
-      + `*Marcos de Nível*\n`
-      + `Nv. 1   - Apprentice\n`
-      + `Nv. 10  - Aspirant\n`
-      + `Nv. 20  - Rare\n`
-      + `Nv. 30  - Epic\n`
-      + `Nv. 40  - Pro\n`
-      + `Nv. 50  - Elite\n`
-      + `Nv. 60  - Mythic\n`
-      + `Nv. 70  - Ascended\n`
-      + `Nv. 85  - Legendary\n`
-      + `Nv. 100 - Eternal\n\n`
+      + `*Níveis e Cargos de Prestígio*\n`
+      + `Nv. 1   - @Apprentice Member\n`
+      + `Nv. 10  - @Aspirant Member\n`
+      + `Nv. 20  - @Rare Member\n`
+      + `Nv. 30  - @Epic Member\n`
+      + `Nv. 40  - @PRO Member\n`
+      + `Nv. 50  - @Elite Member\n`
+      + `Nv. 60  - @Mythic Member\n`
+      + `Nv. 70  - @Ascended Member\n`
+      + `Nv. 85  - @Legendary Member\n`
+      + `Nv. 100 - @Eternal Member\n\n`
       + `*Bônus de XP por Boost*\n`
-      + `1 boost: +5% XP | 2 boosts: +10% XP\n\n`
-      + `_Veja seu nível com /rank no nosso servidor do Discord._`,
+      + `@Booster: +5% XP | @Double Booster: +10% XP\n\n`
+      + `_Veja seu progresso com /rank e o ranking do servidor com /leaderboard no nosso Discord._`,
 
     roles:
-      `*Ruz Records - Cargos e Hierarquia*\n\n`
-      + `*Gestão*\n`
-      + `Fundador - Criador da gravadora e admin chefe\n`
-      + `Head of Operations - Supervisiona as operações\n`
-      + `Gerente A&R - Gerencia talentos e estratégia\n`
-      + `Talent Scout - Recruta artistas e gerencia carreiras\n`
-      + `Moderador - Aplica regras e apoia a comunidade\n\n`
-      + `*Níveis de Artista (por lançamentos)*\n`
-      + `Artista Viral - Ao menos 1 música viral\n`
-      + `100+ lançamentos\n`
-      + `70+ lançamentos\n`
-      + `50+ lançamentos - Recompensa: Presente entregue na sua casa\n`
-      + `35+ lançamentos\n`
-      + `20+ lançamentos - Recompensa: Campanha Ruz Challenge no TikTok\n`
-      + `10+ lançamentos - Recompensa: Acesso gratuito ao SUNO\n`
-      + `5+ lançamentos  - Recompensa: 1 mês de Discord Nitro\n`
-      + `1+ lançamentos  - Recompensa: Verificação oficial em todas as plataformas\n`
-      + `Prospecto - Sem lançamentos ainda\n\n`
-      + `*Comunidade*\n`
-      + `Double Booster (2x boost do servidor)\n`
-      + `Single Booster (1x boost do servidor)\n`
-      + `Editor de Vídeo & Designer\n`
-      + `Editor de Promo\n`
-      + `Fã Exclusivo`,
+      `*Ruz Records & PhonkList - Cargos Oficiais*\n\n`
+      + `*Cargos de Gestão*\n`
+      + `@Founder - Criador oficial da gravadora e administrador chefe do servidor.\n`
+      + `@Head Ops - Head of Operations. Responsável por supervisionar as operações do selo.\n`
+      + `@Head A&R - Gerencia e apoia a equipe A&R e auxilia na gestão estratégica do selo.\n`
+      + `@A&R - Recruta novos talentos para a gravadora e gerencia as carreiras dos artistas.\n`
+      + `@Moderator - Modera o servidor, aplica as regras e apoia a comunidade.\n\n`
+      + `*Cargos de Artista (por músicas lançadas)*\n`
+      + `@Hitmarker - Artistas em ascensão com ao menos uma música viral no mês.\n`
+      + `@Eternal Artist - 100 músicas. Recompensa: TBA\n`
+      + `@Legendary Artist - 70 músicas. Recompensa: TBA\n`
+      + `@Mythic Artist - 50 músicas. Recompensa: Um presente entregue na sua casa.\n`
+      + `@Ascended Artist - 35 músicas. Recompensa: TBA\n`
+      + `@Heroic Artist - 20 músicas. Recompensa: Escolha uma faixa para um Ruz Challenge (campanha exclusiva no TikTok com mais de 100 editores aprovados pelo selo).\n`
+      + `@Epic Artist - 10 músicas. Recompensa: Acesso gratuito e exclusivo ao SUNO da parte da Ruz Records.\n`
+      + `@Rare Artist - 5 músicas. Recompensa: 1 mês de Discord Nitro.\n`
+      + `@Uncommon Artist - 1 música. Recompensa: Verificação oficial de artista em todas as plataformas.\n`
+      + `@Common Artist - Sem lançamentos ainda.\n\n`
+      + `*Comunidade e Suporte*\n`
+      + `@Double Booster - Deu boost no servidor duas vezes.\n`
+      + `@Booster - Deu boost no servidor uma vez.\n`
+      + `@PRO Editor - Editores de Vídeo e Designers exclusivos do selo.\n`
+      + `@Promo Editor - Editores de Promo do selo.\n`
+      + `@Exclusive Fan - Fãs exclusivos do selo.`,
 
     promoMessages: {
       spotify_playlist:
-        `🎵 *Ruz Records - Playlist Oficial*\n\n`
+        `*Ruz Records - Playlist Oficial*\n\n`
         + `Todos os nossos artistas, todos os nossos lançamentos -em um só lugar.\n`
-        + `Segue a playlist e fica por dentro de cada drop! 🔥\n\n`
+        + `Segue a playlist e fica por dentro de cada drop!\n\n`
         + `https://open.spotify.com/playlist/0WIxKjXOVe6eR6yunMyfM3`,
       spotify_label:
-        `🎵 *Ruz Records no Spotify*\n\n`
+        `*Ruz Records no Spotify*\n\n`
         + `Segue o perfil oficial da nossa gravadora e descobre todos os lançamentos do nosso casting.\n\n`
         + `https://open.spotify.com/user/31syarnxagcqd4lnvdkeafikx6zy`,
       youtube_ruz:
-        `▶️ *Ruz Records no YouTube*\n\n`
-        + `Se inscreve! Conteúdo exclusivo, clipes e bastidores da gravadora. 🎬\n\n`
+        `*Ruz Records no YouTube*\n\n`
+        + `Se inscreve! Conteúdo exclusivo, clipes e bastidores da gravadora.\n\n`
         + `https://www.youtube.com/@RuzRec`,
       instagram:
-        `📸 *Ruz Records no Instagram*\n\n`
-        + `Segue @ruzrecords para as últimas novidades, anúncios de lançamentos e momentos exclusivos! 📲\n\n`
+        `*Ruz Records no Instagram*\n\n`
+        + `Segue @ruzrecords para as últimas novidades, anúncios de lançamentos e momentos exclusivos!\n\n`
         + `https://www.instagram.com/ruzrecords`,
       tiktok_ruz:
-        `🎵 *Ruz Records no TikTok*\n\n`
-        + `Segue a gente! Trends, lançamentos e clipes exclusivos do universo Ruz Records. 🔥\n\n`
+        `*Ruz Records no TikTok*\n\n`
+        + `Segue a gente! Trends, lançamentos e clipes exclusivos do universo Ruz Records.\n\n`
         + `https://www.tiktok.com/@ruzrecords`,
       phonklist_youtube:
-        `▶️ *PhonkList -Divulgadora Oficial*\n\n`
+        `*PhonkList -Divulgadora Oficial*\n\n`
         + `Se inscreve na PhonkList no YouTube -a maior divulgadora de Phonk & Brazilian Phonk,\n`
-        + `operando em total sinergia com a Ruz Records! 🎧\n\n`
+        + `operando em total sinergia com a Ruz Records!\n\n`
         + `https://www.youtube.com/@PhonkListYT`,
       phonklist_tiktok:
-        `🎵 *PhonkList no TikTok*\n\n`
-        + `Segue a PhonkList -a divulgadora oficial da Ruz Records na plataforma onde o Phonk vive! 🔥\n\n`
+        `*PhonkList no TikTok*\n\n`
+        + `Segue a PhonkList -a divulgadora oficial da Ruz Records na plataforma onde o Phonk vive!\n\n`
         + `https://www.tiktok.com/@phonklist_`,
       telegram:
-        `💬 *Ruz Records no Telegram*\n\n`
+        `*Ruz Records no Telegram*\n\n`
         + `Entra no nosso canal para novidades globais, comunicados e contato direto com a gravadora.\n\n`
         + `https://t.me/RuzRecords`,
     },
 
     help:
       `*Spectro Bot - Comandos*\n\n`
-      + `📋 *Comandos Públicos*\n`
+      + `*Comandos Públicos*\n`
       + `*${env.BOT_PREFIX}menu* - Lista rápida de comandos. Adicione _us_, _es_ ou _br_ para mudar o idioma.\n`
       + `*${env.BOT_PREFIX}about* - Sobre a Ruz Records: quem somos e o que fazemos.\n`
       + `*${env.BOT_PREFIX}rules* - Regras da comunidade para este grupo.\n`
@@ -763,7 +805,7 @@ export const CONTENT: Record<Lang, {
       + `_Type *${env.BOT_PREFIX}help* at any time to see this list._`,
 
     adminHelp:
-      `⚙️ *Comandos Admin*\n`
+      `*Comandos Admin*\n`
       + `*${env.BOT_PREFIX}group on/off* - Ativar ou desativar o bot neste grupo.\n`
       + `*${env.BOT_PREFIX}welcome on/off* - Ativar ou desativar mensagens de boas-vindas.\n`
       + `*${env.BOT_PREFIX}menu us/es/br* - Mudar o idioma do grupo.\n`
@@ -799,26 +841,44 @@ export const CONTENT: Record<Lang, {
       welcomeOnAlready:    'As mensagens de boas-vindas já estão ativadas.',
       welcomeOffAlready:   'As mensagens de boas-vindas já estão desativadas.',
       welcomeNoPermission: 'Apenas admins do bot podem alterar essa configuração.',
-      welcomeMsg:     'Bem-vindo(a), @{{mention}}! 👋 Que bom ter você aqui.',
+      welcomeMsg:     'Bem-vindo(a), @{{mention}}! Que bom ter você aqui.',
     },
     labelrules:
-      `*Ruz Records - Regras do Contrato*\n\n` +
-      `*1. Gêneros aceitos*\n` +
-      `Phonk, Brazilian Phonk, Funk brasileiro (cena digital), Hardstyle/Hardtekk.\n` +
-      `_Não aceitos: Funk convencional (150BPM clássico, Mandelao, Consciente)._\n\n` +
-      `*2. Direitos*\n` +
-      `Acordo por faixa - nao exclusivo. Você permanece livre para lançar com outras gravadoras.\n\n` +
-      `*3. Audio*\n` +
-      `Somente WAV 24-bit. Min. 2 versões de velocidade alternativas.\n` +
-      `_Ordem: Original > Slowed > Super Slowed > Ultra Slowed > Sped Up._\n\n` +
-      `*4. Royalties*\n` +
-      `Divisão 50/50 após custos recuperáveis.\n` +
-      `_Recuperável = investimento da gravadora. Nunca uma dívida pessoal do artista._\n\n` +
-      `*5. Prazos*\n` +
-      `Lançamento principal (com pre-save): 20-30 dias.\n` +
-      `Lançamento rápido: 10 dias.\n\n` +
-      `*6. Atividade*\n` +
-      `Máximo 3 meses entre lançamentos para manter o suporte completo da gravadora.\n\n` +
-      `_Regras completas no nosso Discord: #label-rules_`,
+      `*Ruz Records - Regras e Diretrizes do Contrato*\n` +
+      `_Ler e cumprir todas as regras é OBRIGATÓRIO para lançar com a gente._\n\n` +
+      `*1. Gêneros Aceitos*\n` +
+      `Phonk & Brazilian Phonk (todos os subgêneros: Drift, Aggressive, Chill, etc.), Funk brasileiro digital (Automotivo, Assombrado, Slide, Ritmada, Dark Funk, Chill Funk, Bounce Funk, estilo Yuzak/JMilton), Hardstyle & Hardtekk.\n` +
+      `! NÃO aceitos: Funk convencional (150BPM clássico, Mandelão clássico, Consciente).\n\n` +
+      `*2. Direitos da Master*\n` +
+      `Acordo por faixa - não é contrato de exclusividade de artista. Você continua livre para lançar com outras gravadoras. Formalizado via Artist Clearance ou autorização direta pela nossa distribuidora.\n\n` +
+      `*3. Requisitos Técnicos*\n` +
+      `- WAV 24-bit obrigatório para todos os arquivos de áudio.\n` +
+      `- Mínimo 2 versões alternativas de velocidade (variações de 10-20 BPM).\n` +
+      `- Ordem obrigatória da tracklist: Original > Slowed > Super Slowed > Ultra Slowed > Sped Up.\n` +
+      `- Guarde suas Stems - a gravadora pode solicitá-las para remix ou campanhas de marketing.\n\n` +
+      `*4 & 5. Divisão de Royalties e Custos Recuperáveis*\n` +
+      `50% Gravadora / 50% Artista após o custo recuperável. Cobre: distribuição, impostos, Cover Art, visualizers, PhonkList, Content ID e todo o marketing.\n` +
+      `DistroKid (regressivo por Slot): Nível 1: $150 | Nível 2: $115 | Nível 3: $80 | Nível 4: $50 USD.\n` +
+      `SoundOn: $50 USD fixo por lançamento.\n\n` +
+      `*6. Dinâmica de Divisão*\n` +
+      `- O custo recuperável se aplica EXCLUSIVAMENTE à faixa principal.\n` +
+      `- Versões alternativas (Slowed, Sped Up, etc.) geram seus 50% imediatamente - sem custo atrelado.\n` +
+      `- Se a faixa não cobrir os custos: a Ruz Records absorve o prejuízo. Sem dívida para o artista.\n` +
+      `- Após recuperação total dos custos: 50/50 se aplica automaticamente na faixa principal.\n\n` +
+      `*7. Prazos e Marketing*\n` +
+      `- Lançamento principal (com pre-save e pitching): entregar com 20-30 dias de antecedência.\n` +
+      `- Lançamento rápido (sem pre-save): mínimo 10 dias de antecedência.\n` +
+      `- Cover Art produzida pela gravadora. Via SoundOn: proibido imagens com direitos de terceiros (anime, logos, filmes).\n` +
+      `- Esperamos no mínimo 5 posts/reels no feed (Instagram/TikTok) durante o período de lançamento.\n\n` +
+      `*8. Requisitos de Pagamento*\n` +
+      `DistroKid: conta ativa necessária para split automático. Sem conta: $10 USD/ano descontados dos seus royalties.\n\n` +
+      `*9. Garantias e Samples*\n` +
+      `Você garante que todos os samples estão legalmente liberados. Strikes, takedowns ou processos por uso indevido são sua total responsabilidade. A gravadora pode reter royalties até a resolução.\n\n` +
+      `*10. Atividade do Artista*\n` +
+      `Máximo 3 meses entre lançamentos para manter suporte completo do selo, prioridade em marketing e pitching editorial.\n\n` +
+      `*11. Calendário de Pagamentos*\n` +
+      `Plataformas levam 60-90 dias para processar streams. Pagamentos iniciam após recuperação do custo recuperável. DistroKid e SoundOn gerenciam os splits automaticamente ao liberar os fundos.\n\n` +
+      `*12. YouTube Content ID e Whitelist*\n` +
+      `SoundOn: Content ID ativado por padrão no lançamento. DistroKid: ativado manualmente após bom desempenho. Se você receber um claim no seu canal por causa da sua própria música - manda o link do canal pra gente e a gente remove de graça.`,
   },
 }
