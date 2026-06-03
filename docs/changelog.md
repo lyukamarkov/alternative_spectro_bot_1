@@ -20,7 +20,7 @@
 - Atualizado `!rules` (EN/ES/BR) com texto oficial completo do Discord (#guide-rules), sem redirecionamento ao Discord.
 - Atualizado `!labelrules` (EN/ES/BR) com as 12 regras oficiais completas do contrato (generos, direitos, requisitos tecnicos, tabela de custos DistroKid/SoundOn, split mechanics, prazos, marketing, samples, atividade, pagamentos, Content ID/Whitelist).
 - Atualizado `!roles` (EN/ES/BR) com nomes reais dos cargos do Discord: @Hitmarker, @Eternal Artist, @Legendary Artist, @Mythic Artist, @Ascended Artist, @Heroic Artist, @Epic Artist, @Rare Artist, @Uncommon Artist, @Common Artist, @Head Ops, @Head A&R, @A&R, @PRO Editor, @Promo Editor, @Exclusive Fan.
-- Atualizado `!levels` (EN/ES/BR) com nomes completos dos cargos de prestigio (@Apprentice Member ... @Eternal Member) e comandos /rank e /leaderboard.
+- Atualizado `!levels` (EN/ES/BR) com nomes completos dos cargos de prestigio (@Apprentice Member ... @Eternal Member) e comandos `!rank` e `!leaderboard`.
 - Removidos todos os emojis de todas as mensagens do bot.
 - Substituidos em dash, bullets, setas e en dash por caracteres simples ASCII.
 - Corrigida descricao do @Hitmarker para "ao menos 1 musica viral no mes" (EN/ES/BR) apos feedback do Raul em teste real.

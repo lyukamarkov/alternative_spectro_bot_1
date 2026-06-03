@@ -193,7 +193,7 @@ export const CONTENT: Record<Lang, {
       + `Lv. 100 - @Eternal Member\n\n`
       + `*Booster Bonus XP*\n`
       + `@Booster: +5% XP | @Double Booster: +10% XP\n\n`
-      + `_Check your progress with /rank and the server leaderboard with /leaderboard on our Discord._`,
+      + `_Check your progress with ${env.BOT_PREFIX}rank and the server leaderboard with ${env.BOT_PREFIX}leaderboard on our Discord._`,
 
     roles:
       `*Ruz Records & PhonkList - Official Roles*\n\n`
@@ -224,7 +224,7 @@ export const CONTENT: Record<Lang, {
     promoMessages: {
       spotify_playlist:
         `*Ruz Records - Official Playlist*\n\n`
-        + `All our artists, all our releases -in one place.\n`
+        + `All our artists, all our releases - in one place.\n`
         + `Follow the playlist and stay up to date with every drop!\n\n`
         + `https://open.spotify.com/playlist/0WIxKjXOVe6eR6yunMyfM3`,
       spotify_label:
@@ -244,13 +244,13 @@ export const CONTENT: Record<Lang, {
         + `Follow us! Trending sounds, new releases, and exclusive clips from the Ruz Records universe.\n\n`
         + `https://www.tiktok.com/@ruzrecords`,
       phonklist_youtube:
-        `*PhonkList -Official Promoter*\n\n`
-        + `Subscribe to PhonkList on YouTube -the biggest Phonk & Brazilian Phonk promoter,\n`
+        `*PhonkList - Official Promoter*\n\n`
+        + `Subscribe to PhonkList on YouTube - the biggest Phonk & Brazilian Phonk promoter,\n`
         + `operating in full synergy with Ruz Records.\n\n`
         + `https://www.youtube.com/@PhonkListYT`,
       phonklist_tiktok:
         `*PhonkList on TikTok*\n\n`
-        + `Follow PhonkList -the official Ruz Records promoter on the platform where Phonk lives.\n\n`
+        + `Follow PhonkList - the official Ruz Records promoter on the platform where Phonk lives.\n\n`
         + `https://www.tiktok.com/@phonklist_`,
       telegram:
         `*Ruz Records on Telegram*\n\n`
@@ -456,7 +456,7 @@ export const CONTENT: Record<Lang, {
       + `Nv. 100 - @Eternal Member\n\n`
       + `*Bonus XP por Boost*\n`
       + `@Booster: +5% XP | @Double Booster: +10% XP\n\n`
-      + `_Consulta tu progreso con /rank y el ranking del servidor con /leaderboard en nuestro Discord._`,
+      + `_Consulta tu progreso con ${env.BOT_PREFIX}rank y el ranking del servidor con ${env.BOT_PREFIX}leaderboard en nuestro Discord._`,
 
     roles:
       `*Ruz Records & PhonkList - Roles Oficiales*\n\n`
@@ -487,7 +487,7 @@ export const CONTENT: Record<Lang, {
     promoMessages: {
       spotify_playlist:
         `*Ruz Records - Playlist Oficial*\n\n`
-        + `Todos nuestros artistas, todos nuestros lanzamientos -en un solo lugar.\n`
+        + `Todos nuestros artistas, todos nuestros lanzamientos - en un solo lugar.\n`
         + `¡Sigue la playlist y no te pierdas ningún estreno!\n\n`
         + `https://open.spotify.com/playlist/0WIxKjXOVe6eR6yunMyfM3`,
       spotify_label:
@@ -507,13 +507,13 @@ export const CONTENT: Record<Lang, {
         + `¡Síguenos! Sonidos en tendencia, nuevos lanzamientos y clips exclusivos del universo Ruz Records.\n\n`
         + `https://www.tiktok.com/@ruzrecords`,
       phonklist_youtube:
-        `*PhonkList -Promotora Oficial*\n\n`
-        + `¡Suscríbete a PhonkList en YouTube -el mayor promotor de Phonk & Brazilian Phonk,\n`
+        `*PhonkList - Promotora Oficial*\n\n`
+        + `¡Suscríbete a PhonkList en YouTube - el mayor promotor de Phonk & Brazilian Phonk,\n`
         + `operando en total sinergia con Ruz Records!\n\n`
         + `https://www.youtube.com/@PhonkListYT`,
       phonklist_tiktok:
         `*PhonkList en TikTok*\n\n`
-        + `¡Sigue a PhonkList -la promotora oficial de Ruz Records en la plataforma donde vive el Phonk!\n\n`
+        + `¡Sigue a PhonkList - la promotora oficial de Ruz Records en la plataforma donde vive el Phonk!\n\n`
         + `https://www.tiktok.com/@phonklist_`,
       telegram:
         `*Ruz Records en Telegram*\n\n`
@@ -723,7 +723,7 @@ export const CONTENT: Record<Lang, {
       + `Nv. 100 - @Eternal Member\n\n`
       + `*Bônus de XP por Boost*\n`
       + `@Booster: +5% XP | @Double Booster: +10% XP\n\n`
-      + `_Veja seu progresso com /rank e o ranking do servidor com /leaderboard no nosso Discord._`,
+      + `_Veja seu progresso com ${env.BOT_PREFIX}rank e o ranking do servidor com ${env.BOT_PREFIX}leaderboard no nosso Discord._`,
 
     roles:
       `*Ruz Records & PhonkList - Cargos Oficiais*\n\n`
@@ -754,7 +754,7 @@ export const CONTENT: Record<Lang, {
     promoMessages: {
       spotify_playlist:
         `*Ruz Records - Playlist Oficial*\n\n`
-        + `Todos os nossos artistas, todos os nossos lançamentos -em um só lugar.\n`
+        + `Todos os nossos artistas, todos os nossos lançamentos - em um só lugar.\n`
         + `Segue a playlist e fica por dentro de cada drop!\n\n`
         + `https://open.spotify.com/playlist/0WIxKjXOVe6eR6yunMyfM3`,
       spotify_label:
@@ -774,13 +774,13 @@ export const CONTENT: Record<Lang, {
         + `Segue a gente! Trends, lançamentos e clipes exclusivos do universo Ruz Records.\n\n`
         + `https://www.tiktok.com/@ruzrecords`,
       phonklist_youtube:
-        `*PhonkList -Divulgadora Oficial*\n\n`
-        + `Se inscreve na PhonkList no YouTube -a maior divulgadora de Phonk & Brazilian Phonk,\n`
+        `*PhonkList - Divulgadora Oficial*\n\n`
+        + `Se inscreve na PhonkList no YouTube - a maior divulgadora de Phonk & Brazilian Phonk,\n`
         + `operando em total sinergia com a Ruz Records!\n\n`
         + `https://www.youtube.com/@PhonkListYT`,
       phonklist_tiktok:
         `*PhonkList no TikTok*\n\n`
-        + `Segue a PhonkList -a divulgadora oficial da Ruz Records na plataforma onde o Phonk vive!\n\n`
+        + `Segue a PhonkList - a divulgadora oficial da Ruz Records na plataforma onde o Phonk vive!\n\n`
         + `https://www.tiktok.com/@phonklist_`,
       telegram:
         `*Ruz Records no Telegram*\n\n`
