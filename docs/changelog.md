@@ -2,6 +2,21 @@
 
 ## 2026-06-03
 
+- Implementada integracao opcao C: Spectro Bot presente em WhatsApp e Discord, compartilhando Router, comandos, SQLite e `content/index.ts`.
+- Adicionado `DiscordClient` com `discord.js`, comandos prefixados, filtro por guild/canais e permissoes por user IDs/role IDs.
+- Criada tabela multi-canal `channels` com migration `0005_famous_leper_queen.sql`, copiando registros legados de `groups`.
+- Criado `channelSettings.ts` para centralizar ativacao, idioma e welcome por canal.
+- Criado `Broadcaster` para schedulers enviarem releases e promos a canais ativos de WhatsApp e Discord.
+- Adicionados aliases `channel` e `channelid` para uso no Discord.
+- Implementado `WA_CLIENT=mock` para rodar sem conexao WhatsApp real.
+- `RUZ_GROUP_ID` deixou de ser obrigatorio; autorizacao atual usa `channels`.
+- Atualizados `.env.example`, `CLAUDE.md`, README, arquitetura e ADRs para o estado multi-canal atual.
+- Atualizadas patch releases dev: eslint, typescript-eslint, tsx e vitest.
+- Extraidos os contratos de comandos para `src/core/commands.ts`, reduzindo acoplamento entre handlers e Router.
+- Criado `src/modules/registerCommands.ts` para centralizar o registro de comandos fora do entrypoint.
+- Refatorado `src/core/router.ts` para aceitar `IncomingCommand` normalizado via `handleCommand()`, mantendo compatibilidade com o fluxo WhatsApp atual.
+- Ajustado `src/core/logger.ts` para usar `src/config/env.ts` em vez de ler `process.env` diretamente.
+- Adicionado `vitest.config.ts` para excluir pastas locais/de referencia e permitir execucao limpa mesmo sem testes proprios ainda.
 - Atualizado `!rules` (EN/ES/BR) com texto oficial completo do Discord (#guide-rules), sem redirecionamento ao Discord.
 - Atualizado `!labelrules` (EN/ES/BR) com as 12 regras oficiais completas do contrato (generos, direitos, requisitos tecnicos, tabela de custos DistroKid/SoundOn, split mechanics, prazos, marketing, samples, atividade, pagamentos, Content ID/Whitelist).
 - Atualizado `!roles` (EN/ES/BR) com nomes reais dos cargos do Discord: @Hitmarker, @Eternal Artist, @Legendary Artist, @Mythic Artist, @Ascended Artist, @Heroic Artist, @Epic Artist, @Rare Artist, @Uncommon Artist, @Common Artist, @Head Ops, @Head A&R, @A&R, @PRO Editor, @Promo Editor, @Exclusive Fan.

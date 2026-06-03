@@ -1,5 +1,10 @@
 # Relatorio do Spectro Bot para Projeto de Extensao
 
+Nota de atualizacao em 2026-06-03: este relatorio foi escrito antes da
+integracao Discord. O estado atual do projeto e multi-canal WhatsApp +
+Discord, conforme `docs/architecture.md` e
+`docs/decisions/005-whatsapp-discord-option-c.md`.
+
 ## Dados de Contexto
 
 **Aluno:** Lucas Marques  

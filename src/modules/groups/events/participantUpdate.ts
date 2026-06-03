@@ -7,13 +7,10 @@
  * Quando alguem sai, nao acontece nada (comportamento silencioso por decisao).
  */
 
-import { eq } from 'drizzle-orm'
-
 import { CONTENT, type Lang } from '../../../content/index.js'
+import { getChannelSettings } from '../../../core/channelSettings.js'
 import type { ParticipantUpdate, WaClient } from '../../../core/waClient.js'
 import { jidToPhone } from '../../../core/permissions.js'
-import { db } from '../../../db/index.js'
-import { groups } from '../../../db/schema.js'
 
 export async function handleParticipantUpdate(
   update: ParticipantUpdate,
@@ -25,7 +22,7 @@ export async function handleParticipantUpdate(
   if (action !== 'add') return
 
   // Consulta o grupo no banco
-  const groupRow = db.select().from(groups).where(eq(groups.jid, groupJid)).get()
+  const groupRow = getChannelSettings('whatsapp', groupJid)
 
   // Grupo nao registrado, bot desativado ou feature desativada
   if (!groupRow?.enabled || !groupRow.welcomeEnabled) return

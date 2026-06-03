@@ -8,14 +8,14 @@
  * uma nova migration. Isso preserva o histórico de versões do banco.
  */
 
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
 
 // ---------------------------------------------------------------------------
 // Tabela: groups
 //
 // Registra quais grupos o bot está autorizado a operar.
 // Por padrão, todos os grupos ficam bloqueados (enabled = false).
-// Um dono precisa enviar !grupo on no grupo para ativá-lo.
+// Um dono precisa enviar <prefix>group on no grupo para ativá-lo.
 // ---------------------------------------------------------------------------
 
 export const groups = sqliteTable('groups', {
@@ -38,7 +38,7 @@ export const groups = sqliteTable('groups', {
   // Ativado/desativado via !welcome on/off por admins do bot
   welcomeEnabled: integer('welcome_enabled', { mode: 'boolean' }).notNull().default(false),
 
-  // JID do dono que executou !grupo on / !grupo off
+  // JID do dono que executou <prefix>group on/off
   updatedBy: text('updated_by').notNull(),
 
   // Timestamps em Unix (segundos) — compatível com SQLite
@@ -50,6 +50,54 @@ export const groups = sqliteTable('groups', {
 // Útil para tipar os retornos das queries no resto do código
 export type Group = typeof groups.$inferSelect
 export type NewGroup = typeof groups.$inferInsert
+
+// ---------------------------------------------------------------------------
+// Tabela: channels
+//
+// Configuracao neutra de conversas/canais onde o bot esta autorizado a operar.
+// WhatsApp usa externalId = JID do grupo. Discord usa externalId = channelId.
+// ---------------------------------------------------------------------------
+
+export const channels = sqliteTable(
+  'channels',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+
+    // Canal de origem: whatsapp ou discord
+    platform: text('platform', { enum: ['whatsapp', 'discord'] }).notNull(),
+
+    // ID externo da conversa/canal nessa plataforma
+    externalId: text('external_id').notNull(),
+
+    // Apenas Discord: guild/server ID. WhatsApp permanece null.
+    guildId: text('guild_id'),
+
+    // Nome humano do grupo/canal, quando disponivel
+    name: text('name'),
+
+    // true = bot opera normalmente | false = bot ignora comandos comuns
+    enabled: integer('enabled', { mode: 'boolean' }).notNull().default(false),
+
+    // Idioma padrao do canal: 'us' (ingles), 'es' (espanhol), 'br' (portugues)
+    language: text('language', { enum: ['us', 'es', 'br'] }).notNull().default('us'),
+
+    // true = envia mensagem de boas-vindas/adeus quando o canal suporta evento
+    welcomeEnabled: integer('welcome_enabled', { mode: 'boolean' }).notNull().default(false),
+
+    // ID do usuario que atualizou a configuracao
+    updatedBy: text('updated_by').notNull(),
+
+    // Timestamps em Unix (segundos) -- compativel com SQLite
+    createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
+    updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
+  },
+  (table) => [
+    uniqueIndex('channels_platform_external_id_unique').on(table.platform, table.externalId),
+  ]
+)
+
+export type Channel = typeof channels.$inferSelect
+export type NewChannel = typeof channels.$inferInsert
 
 // ---------------------------------------------------------------------------
 // Tabela: releases

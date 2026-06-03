@@ -1,27 +1,21 @@
 /**
- * Comando !welcome -- src/modules/groups/commands/welcome.ts
+ * Comando welcome -- src/modules/groups/commands/welcome.ts
  *
  * Ativa ou desativa mensagens automaticas de boas-vindas e adeus no grupo.
  * Apenas admins do bot podem usar.
  *
  * Uso:
- *   !welcome on  -- ativa mensagens de boas-vindas/adeus
- *   !welcome off -- desativa
- *
- * Aliases registrados em index.ts:
- *   !boasvindas (PT) / !bienvenida (ES)
+ *   <prefix>welcome on  -- ativa mensagens de boas-vindas/adeus
+ *   <prefix>welcome off -- desativa
  *
  * A resposta e sempre no idioma configurado do grupo (ctx.lang).
- * O comando funciona em qualquer idioma -- o alias usado nao importa.
+ * O comando funciona no idioma configurado do grupo.
  */
-
-import { eq } from 'drizzle-orm'
 
 import { env } from '../../../config/env.js'
 import { CONTENT } from '../../../content/index.js'
-import type { CommandContext } from '../../../core/router.js'
-import { db } from '../../../db/index.js'
-import { groups } from '../../../db/schema.js'
+import { getChannelSettings, setChannelWelcomeEnabled } from '../../../core/channelSettings.js'
+import type { CommandContext } from '../../../core/commands.js'
 
 export function handleWelcome(ctx: CommandContext): void {
   // Apenas admins do bot (inclui owners)
@@ -41,7 +35,7 @@ export function handleWelcome(ctx: CommandContext): void {
   const fb = CONTENT[ctx.lang].feedback
 
   // Consulta estado atual
-  const existing = db.select().from(groups).where(eq(groups.jid, ctx.groupJid)).get()
+  const existing = getChannelSettings(ctx.platform, ctx.conversationId)
   const alreadyEnabled = existing?.welcomeEnabled ?? false
 
   if (enabling && alreadyEnabled) {
@@ -53,10 +47,7 @@ export function handleWelcome(ctx: CommandContext): void {
     return
   }
 
-  db.update(groups)
-    .set({ welcomeEnabled: enabling, updatedAt: new Date() })
-    .where(eq(groups.jid, ctx.groupJid))
-    .run()
+  setChannelWelcomeEnabled(ctx.platform, ctx.conversationId, enabling, ctx.senderId)
 
   ctx.reply(enabling ? fb.welcomeOn : fb.welcomeOff)
 }

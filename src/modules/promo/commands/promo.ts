@@ -1,18 +1,18 @@
 /**
- * Comando /promo -- src/modules/promo/commands/promo.ts
+ * Comando promo -- src/modules/promo/commands/promo.ts
  *
  * Gerencia o sistema de divulgacao automatica. Apenas admins.
  *
  * Subcomandos:
- *   /promo list           -- lista todos os items com ID e status
- *   /promo toggle <id>    -- ativa/desativa um item sem remover
- *   /promo test           -- preview do proximo item neste grupo (sem afetar ciclo)
+ *   <prefix>promo list           -- lista todos os items com ID e status
+ *   <prefix>promo toggle <id>    -- ativa/desativa um item sem remover
+ *   <prefix>promo test           -- preview do proximo item neste grupo (sem afetar ciclo)
  */
 
 import { and, eq } from 'drizzle-orm'
 
 import { CONTENT, type Lang } from '../../../content/index.js'
-import type { CommandContext } from '../../../core/router.js'
+import type { CommandContext } from '../../../core/commands.js'
 import { db } from '../../../db/index.js'
 import { promoItems } from '../../../db/schema.js'
 import { env } from '../../../config/env.js'
@@ -26,7 +26,7 @@ export function handlePromo(ctx: CommandContext): void {
   const sub = ctx.args[0]?.toLowerCase()
 
   // ------------------------------------------------------------------
-  // /promo list
+  // promo list
   // ------------------------------------------------------------------
   if (!sub || sub === 'list') {
     const items = db.select().from(promoItems).all()
@@ -49,7 +49,7 @@ export function handlePromo(ctx: CommandContext): void {
   }
 
   // ------------------------------------------------------------------
-  // /promo toggle <id>
+  // promo toggle <id>
   // ------------------------------------------------------------------
   if (sub === 'toggle') {
     const id = parseInt(ctx.args[1] ?? '', 10)
@@ -75,7 +75,7 @@ export function handlePromo(ctx: CommandContext): void {
   }
 
   // ------------------------------------------------------------------
-  // /promo test -- preview do proximo item neste grupo, sem afetar ciclo
+  // promo test -- preview do proximo item neste grupo, sem afetar ciclo
   // ------------------------------------------------------------------
   if (sub === 'test') {
     const pending = db

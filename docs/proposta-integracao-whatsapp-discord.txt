@@ -1,0 +1,303 @@
+SPECTRO BOT - PROPOSTA DE INTEGRACAO WHATSAPP + DISCORD
+
+Status em 2026-06-03: proposta implementada pela opcao C.
+O estado atual esta documentado em docs/architecture.md e
+docs/decisions/005-whatsapp-discord-option-c.md.
+
+Contexto
+
+O Spectro Bot e hoje um bot privado de WhatsApp da Ruz Records,
+implementado com Node.js 20, TypeScript ESM, Baileys 7, SQLite,
+Drizzle ORM, pino, node-cron e Zod.
+
+O objetivo desta sessao e implementar a opcao C de integracao: manter
+o Spectro Bot presente nos dois canais, WhatsApp e Discord, respondendo
+aos mesmos comandos e usando o mesmo banco SQLite e o mesmo conteudo
+trilingue.
+
+
+Diagnostico Tecnico
+
+A base atual ja esta parcialmente preparada para uma integracao
+multi-canal.
+
+Os comandos em src/modules/*/commands dependem quase sempre apenas de:
+
+- CommandContext
+- db
+- env
+- CONTENT
+
+Isso significa que comandos como releases, ranking, rules, labelrules,
+roles, levels, links, playlist, about, help e ping podem ser reaproveitados
+no Discord com pouca ou nenhuma alteracao.
+
+O principal acoplamento atual esta no roteamento:
+
+- src/core/router.ts define CommandContext, mas tambem conhece detalhes
+  especificos do WhatsApp, como @g.us, IncomingMessage, WaClient e
+  resolvePhoneAsync.
+- src/core/permissions.ts entende permissoes apenas por telefone ou JID
+  de WhatsApp.
+- src/db/schema.ts tem a tabela groups, cujo campo jid foi pensado para
+  grupos WhatsApp.
+- src/index.ts instancia apenas o BaileysClient.
+- Os schedulers releaseNotifier.ts e promoSender.ts recebem WaClient,
+  entao hoje notificam apenas WhatsApp.
+
+
+Direcao Arquitetural Recomendada
+
+A recomendacao e transformar o nucleo do bot em multi-canal, sem tentar
+fazer o Discord parecer WhatsApp.
+
+O WhatsApp deve continuar isolado atras de WaClient.
+
+O Discord deve ter seu proprio cliente, provavelmente em:
+
+src/core/discord/discordClient.ts
+
+Esse cliente usaria discord.js.
+
+O ponto compartilhado deve ser uma mensagem normalizada que o Router
+consiga processar independentemente da origem.
+
+
+Proposta de Contrato Neutro
+
+Criar uma camada de entrada comum para comandos.
+
+Exemplo conceitual:
+
+type Platform = 'whatsapp' | 'discord'
+
+interface IncomingCommand {
+  platform: Platform
+  conversationId: string
+  senderId: string
+  text: string
+  reply: (text: string) => void
+}
+
+O Baileys converteria mensagens WhatsApp para esse formato.
+
+O Discord converteria eventos messageCreate para esse formato.
+
+Os handlers continuariam recebendo CommandContext.
+
+
+Configuracao Discord
+
+Adicionar variaveis ao src/config/env.ts, sempre via Zod.
+
+Variaveis sugeridas:
+
+DISCORD_ENABLED=false
+DISCORD_TOKEN=
+DISCORD_GUILD_ID=
+DISCORD_CHANNEL_IDS=
+DISCORD_OWNER_IDS=
+DISCORD_ADMIN_IDS=
+DISCORD_ADMIN_ROLE_IDS=
+
+A recomendacao e manter permissoes WhatsApp e Discord separadas:
+
+- BOT_OWNERS e BOT_ADMINS continuam sendo telefones WhatsApp.
+- DISCORD_OWNER_IDS, DISCORD_ADMIN_IDS e DISCORD_ADMIN_ROLE_IDS usam IDs
+  Discord.
+
+
+Permissoes
+
+Refatorar src/core/permissions.ts para aceitar identidade por plataforma.
+
+Exemplo conceitual:
+
+isOwner({
+  platform: 'whatsapp',
+  id: phone,
+})
+
+isOwner({
+  platform: 'discord',
+  id: userId,
+  roleIds,
+})
+
+Os comandos nao devem mudar.
+
+Eles devem continuar usando:
+
+ctx.isOwner
+ctx.isBotAdmin
+
+
+Banco de Dados
+
+A tabela atual groups foi pensada para WhatsApp. Para evitar misturar
+conceitos, a recomendacao e criar uma tabela nova, por exemplo channels.
+
+Campos sugeridos:
+
+platform: 'whatsapp' | 'discord'
+externalId: string
+guildId?: string
+name?: string
+enabled: boolean
+language: 'us' | 'es' | 'br'
+welcomeEnabled: boolean
+updatedBy: string
+createdAt: Date
+updatedAt: Date
+
+Uma migration Drizzle nova deve ser criada. Migrations antigas nao devem
+ser editadas.
+
+Os dados existentes de groups podem ser migrados para channels, mantendo
+compatibilidade.
+
+
+Repositorio de Configuracao de Canal
+
+Criar uma camada como:
+
+src/core/channelSettings.ts
+
+Responsabilidades:
+
+- Buscar configuracao do canal atual.
+- Ativar ou desativar canal.
+- Alterar idioma.
+- Alterar configuracao de welcome.
+- Listar canais ativos para schedulers.
+
+Assim, comandos como group, menu, welcome, releaseNotifier e promoSender
+nao acessam diretamente a tabela groups.
+
+
+Comandos
+
+A maioria dos comandos pode ser reaproveitada diretamente.
+
+Comandos publicos:
+
+- ping
+- start
+- menu
+- help
+- about
+- rules
+- links
+- playlist
+- labelrules
+- levels
+- roles
+- releases
+- ranking
+
+Comandos administrativos:
+
+- addrelease
+- delrelease
+- clearreleases
+- addartist
+- delartist
+- promo
+
+Comandos especificos de grupo ou canal:
+
+- group on/off pode continuar existindo por compatibilidade.
+- No Discord, recomenda-se adicionar alias channel on/off.
+- groupid pode retornar o ID do grupo WhatsApp ou do canal/guild Discord.
+- Tambem pode ser criado alias channelid.
+
+
+Discord
+
+A primeira versao deve usar comandos prefixados, por exemplo:
+
+!rules
+!releases
+!ranking
+!menu br
+
+Isso atende ao objetivo de responder aos mesmos comandos.
+
+Slash commands podem ser adicionados futuramente, criando outro adaptador
+de entrada sem reescrever os handlers.
+
+Intents esperadas no Discord:
+
+- Guilds
+- GuildMessages
+- MessageContent
+
+Tambem sera necessario habilitar "Message Content Intent" no Discord
+Developer Portal.
+
+
+Formatacao de Mensagens
+
+O src/content/index.ts usa Markdown no estilo WhatsApp.
+
+Exemplo:
+
+*texto*
+
+No WhatsApp isso significa negrito.
+
+No Discord, isso significa italico.
+
+A recomendacao e criar uma camada de formatacao por plataforma, por
+exemplo:
+
+formatForPlatform(text, platform)
+
+Ela pode converter o minimo necessario antes do envio no Discord, sem
+duplicar os textos trilingues.
+
+
+Schedulers
+
+Hoje os schedulers enviam mensagens apenas para WaClient.
+
+A recomendacao e criar uma camada de broadcast multi-canal.
+
+Exemplo conceitual:
+
+Broadcaster.sendToEnabledChannels(messageFactory)
+
+O WhatsApp continua usando fila anti-ban e composing presence.
+
+O Discord pode enviar diretamente, ou com uma fila simples se for
+necessario controlar rate limits.
+
+
+Plano de Implementacao
+
+1. Extrair o registro de comandos de src/index.ts para uma funcao
+   registerCommands(router).
+2. Separar CommandContext e CommandHandler em um nucleo neutro.
+3. Criar mensagem normalizada de comando.
+4. Adaptar o Router para receber comandos normalizados.
+5. Manter o comportamento WhatsApp existente funcionando.
+6. Adicionar variaveis Discord ao env.ts.
+7. Refatorar permissoes para suportar WhatsApp e Discord.
+8. Criar tabela/migration de canais.
+9. Criar channelSettings.ts.
+10. Implementar DiscordClient com discord.js.
+11. Ligar WhatsApp e Discord no src/index.ts.
+12. Refatorar schedulers para broadcast multi-canal.
+13. Rodar typecheck e validacoes.
+
+
+Premissas
+
+- Os comandos Discord usarao o mesmo prefixo configurado em BOT_PREFIX.
+- As permissoes Discord serao baseadas em IDs de usuario e/ou cargos
+  configurados no .env.
+- O Discord inicialmente respondera em canais autorizados, nao em DM.
+- O WhatsApp existente nao deve ser quebrado.
+- Toda configuracao continuara passando por src/config/env.ts.
+- Toda permissao continuara passando por src/core/permissions.ts.
+- Toda mudanca de banco sera feita por schema.ts e nova migration Drizzle.

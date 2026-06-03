@@ -12,8 +12,10 @@
 
 import pino from 'pino'
 
-const isDev = process.env.NODE_ENV !== 'production'
-const logLevel = process.env.LOG_LEVEL ?? 'info'
+import { env } from '../config/env.js'
+
+const isDev = env.NODE_ENV !== 'production'
+const logLevel = env.LOG_LEVEL
 
 export const logger = pino({
   level: logLevel,

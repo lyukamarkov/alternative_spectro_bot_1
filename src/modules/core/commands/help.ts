@@ -6,12 +6,10 @@
  * Admins e owners veem tambem a secao de comandos admin.
  *
  * A resposta e sempre no idioma configurado do grupo (ctx.lang).
- *
- * Aliases registrados em index.ts: !ajuda (PT) / !ayuda (ES)
  */
 
 import { CONTENT } from '../../../content/index.js'
-import type { CommandContext } from '../../../core/router.js'
+import type { CommandContext } from '../../../core/commands.js'
 
 export function handleHelp(ctx: CommandContext): void {
   const c = CONTENT[ctx.lang]

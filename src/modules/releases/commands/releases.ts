@@ -8,7 +8,7 @@
 import { gte, asc } from 'drizzle-orm'
 
 import { CONTENT } from '../../../content/index.js'
-import type { CommandContext } from '../../../core/router.js'
+import type { CommandContext } from '../../../core/commands.js'
 import { db } from '../../../db/index.js'
 import { releases } from '../../../db/schema.js'
 

@@ -1,31 +1,28 @@
 /**
- * Roteador de comandos — src/core/router.ts
+ * Roteador de comandos -- src/core/router.ts
  *
- * Toda mensagem recebida passa pelo Router. Ele decide:
- *   1. Esta e uma mensagem de grupo? (ignora PV e broadcasts)
- *   2. O grupo esta autorizado a operar? (ou e um comando especial de dono)
- *   3. A mensagem comeca com o prefixo de comando (!)?
- *   4. O comando existe?
- *   5. O remetente tem permissao para executar este comando?
+ * Toda mensagem de comando normalizada passa pelo Router. Ele decide:
+ *   1. A mensagem veio de uma conversa autorizada?
+ *   2. A mensagem comeca com o prefixo de comando?
+ *   3. O comando existe?
+ *   4. O remetente tem permissao suficiente?
  *
- * Se todas as verificacoes passarem, o handler do comando e chamado com
- * um CommandContext que ja traz tudo que o handler precisa: JIDs, texto,
- * argumentos, flags de permissao e uma funcao reply() pronta para usar.
+ * Adaptadores de canal, como WhatsApp/Baileys, devem converter eventos brutos
+ * em IncomingCommand. Assim os handlers continuam recebendo CommandContext e
+ * nao dependem do objeto bruto do canal.
  */
 
 import type { Logger } from 'pino'
 
 import { env } from '../config/env.js'
 import type { Lang } from '../content/index.js'
-import { db } from '../db/index.js'
-import { groups } from '../db/schema.js'
+import { getChannelSettings } from './channelSettings.js'
+import type { CommandContext, CommandHandler, IncomingCommand } from './commands.js'
 import { isBotAdmin, isOwner } from './permissions.js'
 import type { IncomingMessage, WaClient } from './waClient.js'
-import { eq } from 'drizzle-orm'
-
 
 // ---------------------------------------------------------------------------
-// Rate Limiter simples (janela deslizante de 1 minuto por JID)
+// Rate Limiter simples (janela deslizante de 1 minuto por identidade)
 // ---------------------------------------------------------------------------
 
 class RateLimiter {
@@ -37,12 +34,12 @@ class RateLimiter {
   }
 
   /** Retorna true se a requisicao deve ser bloqueada */
-  isBlocked(jid: string): boolean {
+  isBlocked(key: string): boolean {
     const now = Date.now()
-    const entry = this.counts.get(jid)
+    const entry = this.counts.get(key)
 
     if (!entry || now - entry.windowStart > 60_000) {
-      this.counts.set(jid, { count: 1, windowStart: now })
+      this.counts.set(key, { count: 1, windowStart: now })
       return false
     }
 
@@ -52,38 +49,6 @@ class RateLimiter {
     return false
   }
 }
-
-// ---------------------------------------------------------------------------
-// Tipos publicos
-// ---------------------------------------------------------------------------
-
-/**
- * Contexto passado para cada handler de comando.
- * O handler recebe tudo que precisa aqui — nunca acessa msg diretamente.
- */
-export interface CommandContext {
-  /** JID do grupo onde o comando foi enviado */
-  groupJid: string
-  /** JID de quem enviou o comando */
-  senderJid: string
-  /** Texto completo da mensagem (ex: "!grupo on") */
-  text: string
-  /** Nome do comando sem o prefixo (ex: "grupo") */
-  command: string
-  /** Argumentos apos o comando (ex: ["on"]) */
-  args: string[]
-  /** true se o remetente e dono do bot */
-  isOwner: boolean
-  /** true se o remetente e admin ou dono do bot */
-  isBotAdmin: boolean
-  /** Idioma preferido do grupo (salvo no banco via !menu br/us/es) */
-  lang: Lang
-  /** Envia uma resposta de texto para o grupo — passa pela fila anti-ban */
-  reply: (text: string) => void
-}
-
-/** Tipo de um handler de comando */
-export type CommandHandler = (ctx: CommandContext) => void | Promise<void>
 
 // ---------------------------------------------------------------------------
 // Router
@@ -100,7 +65,7 @@ export class Router {
 
   /**
    * Registra um comando.
-   * @param name    - Nome do comando sem prefixo (ex: "ping", "grupo")
+   * @param name    - Nome do comando sem prefixo (ex: "ping", "group")
    * @param handler - Funcao chamada quando o comando e reconhecido
    */
   register(name: string, handler: CommandHandler): void {
@@ -109,106 +74,89 @@ export class Router {
   }
 
   /**
-   * Processa uma mensagem recebida.
-   * Chamado pelo BaileysClient para cada mensagem do tipo 'notify'.
+   * Processa uma mensagem WhatsApp recebida pelo BaileysClient.
+   * Este metodo existe como compatibilidade com o fluxo atual.
    */
   async handle(msg: IncomingMessage, client: WaClient): Promise<void> {
-    // ------------------------------------------------------------------
-    // 1. Validacao basica
-    // ------------------------------------------------------------------
-    if (!msg.key || !msg.message) return
+    const incoming = await this.fromWhatsAppMessage(msg, client)
+    if (!incoming) return
+    await this.handleCommand(incoming)
+  }
 
-    // So atendemos mensagens de grupos (terminam com @g.us)
-    const groupJid = msg.key.remoteJid ?? ''
-    if (!groupJid.endsWith('@g.us')) return
-
-    // JID de quem enviou (em grupos, esta em participant)
-    const senderJid = msg.key.participant ?? ''
-    if (!senderJid) return
-
-    // Ignora mensagens proprias (enviadas pelo proprio bot)
-    if (msg.key.fromMe) return
-
-    // ------------------------------------------------------------------
-    // 2. Extrair texto
-    // ------------------------------------------------------------------
-    const text =
-      msg.message.conversation ??
-      msg.message.extendedTextMessage?.text ??
-      ''
+  /**
+   * Processa um comando ja normalizado por algum adaptador de canal.
+   * Esta e a entrada comum para WhatsApp, Discord e canais futuros.
+   */
+  async handleCommand(incoming: IncomingCommand): Promise<void> {
+    const { text } = incoming
 
     if (!text.startsWith(env.BOT_PREFIX)) return
 
-    // ------------------------------------------------------------------
-    // 3. Parsear comando e argumentos
-    //    Ex: "!grupo on" -> command="grupo", args=["on"]
-    // ------------------------------------------------------------------
     const parts = text.slice(env.BOT_PREFIX.length).trim().split(/\s+/)
     const command = parts[0]?.toLowerCase() ?? ''
     const args = parts.slice(1)
 
     if (!command) return
 
-    // ------------------------------------------------------------------
-    // 3.5 Rate limit por JID
-    // ------------------------------------------------------------------
-    if (this.rateLimiter.isBlocked(senderJid)) {
-      this.logger.debug({ senderJid, command }, 'Rate limit excedido -- ignorado')
+    const rateLimitKey = `${incoming.platform}:${incoming.senderId}`
+    if (this.rateLimiter.isBlocked(rateLimitKey)) {
+      this.logger.debug(
+        { platform: incoming.platform, senderId: incoming.senderId, command },
+        'Rate limit excedido -- ignorado'
+      )
       return
     }
 
-    // ------------------------------------------------------------------
-    // 4. Verificar autorizacao do grupo
-    //
-    //    Excecao: "!grupo on" funciona em qualquer grupo, mas so para donos.
-    //    E assim que um novo grupo e ativado.
-    // ------------------------------------------------------------------
-    // Resolve o numero de telefone do remetente antes de checar permissoes.
-    // Necessario porque em grupos o Baileys 7 usa @lid em vez de @s.whatsapp.net.
-    const senderPhone = await client.resolvePhoneAsync(groupJid, senderJid)
+    const permissionIdentity = {
+      platform: incoming.platform,
+      id: incoming.permissionId,
+      roleIds: incoming.permissionRoleIds ?? [],
+    }
+    const senderIsOwner = isOwner(permissionIdentity)
+    const isChannelCommand = command === 'group' || command === 'channel'
 
-    const senderIsOwner = isOwner(senderPhone || senderJid)
-    const isGroupCommand = command === 'group'
-
-    const groupRow = db.select().from(groups).where(eq(groups.jid, groupJid)).all()
-    const groupEnabled = groupRow[0]?.enabled ?? false
-    const groupLang = (groupRow[0]?.language ?? 'us') as Lang
-
-    if (!groupEnabled) {
-      if (isGroupCommand && senderIsOwner) {
-        // Permite somente !grupo (on/off) de donos em grupos nao autorizados
+    if (!incoming.enabled) {
+      if (isChannelCommand && senderIsOwner) {
+        // Permite somente group/channel on/off de donos em conversas nao autorizadas.
       } else {
-        return // Grupo nao autorizado — ignora silenciosamente
+        return
       }
     }
 
-    // ------------------------------------------------------------------
-    // 5. Verificar se o comando existe
-    // ------------------------------------------------------------------
     const handler = this.commands.get(command)
     if (!handler) {
-      // Comando desconhecido — ignora silenciosamente (nao polui o grupo)
-      this.logger.debug({ command, senderJid }, 'Comando desconhecido ignorado')
+      this.logger.debug(
+        { platform: incoming.platform, command, senderId: incoming.senderId },
+        'Comando desconhecido ignorado'
+      )
       return
     }
 
-    // ------------------------------------------------------------------
-    // 6. Montar contexto e despachar
-    // ------------------------------------------------------------------
     const ctx: CommandContext = {
-      groupJid,
-      senderJid,
+      platform: incoming.platform,
+      conversationId: incoming.conversationId,
+      guildId: incoming.guildId,
+      conversationName: incoming.conversationName,
+      senderId: incoming.senderId,
+      groupJid: incoming.conversationId,
+      senderJid: incoming.senderId,
       text,
       command,
       args,
-      lang: groupLang,
+      lang: incoming.lang,
       isOwner: senderIsOwner,
-      isBotAdmin: isBotAdmin(senderPhone || senderJid),
-      reply: (replyText: string) => client.sendText(groupJid, replyText),
+      isBotAdmin: isBotAdmin(permissionIdentity),
+      reply: incoming.reply,
     }
 
     this.logger.info(
-      { command, args, senderJid, groupJid },
+      {
+        platform: incoming.platform,
+        command,
+        args,
+        senderId: incoming.senderId,
+        conversationId: incoming.conversationId,
+      },
       'Executando comando'
     )
 
@@ -216,6 +164,49 @@ export class Router {
       await handler(ctx)
     } catch (err) {
       this.logger.error({ err, command }, 'Erro no handler de comando')
+    }
+  }
+
+  private async fromWhatsAppMessage(
+    msg: IncomingMessage,
+    client: WaClient
+  ): Promise<IncomingCommand | null> {
+    if (!msg.key || !msg.message) return null
+
+    const groupJid = msg.key.remoteJid ?? ''
+    if (!groupJid.endsWith('@g.us')) return null
+
+    const senderJid = msg.key.participant ?? ''
+    if (!senderJid) return null
+
+    if (msg.key.fromMe) return null
+
+    const text =
+      msg.message.conversation ??
+      msg.message.extendedTextMessage?.text ??
+      ''
+
+    if (!text.startsWith(env.BOT_PREFIX)) return null
+
+    // Resolve o numero de telefone antes da checagem de permissao.
+    // Em grupos, Baileys 7 pode entregar JIDs @lid sem telefone visivel.
+    const senderPhone = await client.resolvePhoneAsync(groupJid, senderJid)
+
+    const channel = getChannelSettings('whatsapp', groupJid)
+    const groupEnabled = channel?.enabled ?? false
+    const groupLang = (channel?.language ?? 'us') as Lang
+
+    return {
+      platform: 'whatsapp',
+      conversationId: groupJid,
+      guildId: undefined,
+      conversationName: channel?.name ?? undefined,
+      senderId: senderJid,
+      permissionId: senderPhone || senderJid,
+      text,
+      enabled: groupEnabled,
+      lang: groupLang,
+      reply: (replyText: string) => client.sendText(groupJid, replyText),
     }
   }
 }

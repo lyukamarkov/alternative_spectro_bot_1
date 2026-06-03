@@ -36,6 +36,13 @@
       "when": 1780348446049,
       "tag": "0004_promo_items",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1780514504793,
+      "tag": "0005_famous_leper_queen",
+      "breakpoints": true
     }
   ]
 }

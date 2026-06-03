@@ -13,24 +13,24 @@ import { schedule } from 'node-cron'
 import { and, eq } from 'drizzle-orm'
 import type { Logger } from 'pino'
 
-import { CONTENT, type Lang } from '../content/index.js'
+import { CONTENT } from '../content/index.js'
 import { env } from '../config/env.js'
 import { db } from '../db/index.js'
-import { groups, promoItems } from '../db/schema.js'
-import type { WaClient } from '../core/waClient.js'
+import { promoItems } from '../db/schema.js'
+import type { Broadcaster } from '../core/broadcaster.js'
 
 // ---------------------------------------------------------------------------
 // Start
 // ---------------------------------------------------------------------------
 
-export function startPromoSender(client: WaClient, logger: Logger): void {
+export function startPromoSender(broadcaster: Broadcaster, logger: Logger): void {
   const log = logger.child({ module: 'promo-sender' })
 
   const cronExpr = `0 ${env.PROMO_HOUR} * * *`
 
   schedule(
     cronExpr,
-    () => { void sendPromo(client, log) },
+    () => { void sendPromo(broadcaster, log) },
     { timezone: env.TIMEZONE }
   )
 
@@ -44,7 +44,7 @@ export function startPromoSender(client: WaClient, logger: Logger): void {
 // Job principal
 // ---------------------------------------------------------------------------
 
-export async function sendPromo(client: WaClient, logger: Logger): Promise<void> {
+export async function sendPromo(broadcaster: Broadcaster, logger: Logger): Promise<void> {
   // Itens ativos ainda nao enviados no ciclo atual
   const pending = db
     .select()
@@ -77,15 +77,15 @@ export async function sendPromo(client: WaClient, logger: Logger): Promise<void>
       .from(promoItems)
       .where(and(eq(promoItems.active, true), eq(promoItems.cycleSent, false)))
       .all()
-    return await dispatchPromo(refreshed, client, logger)
+    return await dispatchPromo(refreshed, broadcaster, logger)
   }
 
-  return await dispatchPromo(pending, client, logger)
+  return await dispatchPromo(pending, broadcaster, logger)
 }
 
 async function dispatchPromo(
   pending: Array<{ id: number; label: string }>,
-  client: WaClient,
+  broadcaster: Broadcaster,
   logger: Logger
 ): Promise<void> {
   // Escolha aleatoria dentro dos pendentes
@@ -93,24 +93,18 @@ async function dispatchPromo(
 
   logger.info({ label: chosen.label }, 'Enviando promo')
 
-  // Envia para todos os grupos ativos
-  const activeGroups = db
-    .select()
-    .from(groups)
-    .where(eq(groups.enabled, true))
-    .all()
-
-  for (const group of activeGroups) {
-    const lang = (group.language ?? 'us') as Lang
+  const sent = broadcaster.sendToEnabledChannels((lang) => {
     const msg = CONTENT[lang].promoMessages[chosen.label]
 
     if (!msg) {
       logger.warn({ label: chosen.label, lang }, 'Template de promo nao encontrado')
-      continue
+      return undefined
     }
 
-    client.sendText(group.jid, msg, true)
-  }
+    return msg
+  }, true)
+
+  if (sent === 0) logger.warn('Nenhum canal ativo para promo')
 
   // Marca como enviado no ciclo atual
   db.update(promoItems)

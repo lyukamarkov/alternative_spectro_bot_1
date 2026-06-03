@@ -14,6 +14,19 @@ import { z } from 'zod'
 
 config()
 
+const commaList = z
+  .string()
+  .default('')
+  .transform((s) => s.split(',').map((n) => n.trim()).filter(Boolean))
+
+const booleanFlag = z
+  .string()
+  .default('false')
+  .transform((value) => {
+    const normalized = value.trim().toLowerCase()
+    return normalized === 'true' || normalized === '1' || normalized === 'yes' || normalized === 'on'
+  })
+
 const envSchema = z
   .object({
     // Ambiente
@@ -25,17 +38,12 @@ const envSchema = z
       .default('info'),
 
     // Grupo e permissoes
-    RUZ_GROUP_ID: z
-      .string()
-      .min(1, 'RUZ_GROUP_ID nao pode estar vazio'),
+    RUZ_GROUP_ID: z.string().default(''),
     BOT_OWNERS: z
       .string()
       .min(1, 'BOT_OWNERS precisa ter pelo menos um numero')
       .transform((s) => s.split(',').map((n) => n.trim()).filter(Boolean)),
-    BOT_ADMINS: z
-      .string()
-      .default('')
-      .transform((s) => s.split(',').map((n) => n.trim()).filter(Boolean)),
+    BOT_ADMINS: commaList,
     BOT_PREFIX: z.string().default('!'),
 
     // Operacao
@@ -45,6 +53,15 @@ const envSchema = z
     WA_CLIENT: z.enum(['baileys', 'mock']).default('baileys'),
     PAIRING_METHOD: z.enum(['qr', 'code']).default('code'),
     BOT_PHONE: z.string().optional(),
+
+    // Cliente Discord
+    DISCORD_ENABLED: booleanFlag,
+    DISCORD_TOKEN: z.string().default(''),
+    DISCORD_GUILD_ID: z.string().default(''),
+    DISCORD_CHANNEL_IDS: commaList,
+    DISCORD_OWNER_IDS: commaList,
+    DISCORD_ADMIN_IDS: commaList,
+    DISCORD_ADMIN_ROLE_IDS: commaList,
 
     // Banco de dados
     DATABASE_URL: z.string().default('file:./data/spectro.db'),
@@ -106,6 +123,20 @@ const envSchema = z
         'BOT_PHONE e obrigatorio quando PAIRING_METHOD=code. ' +
         'Preencha com o numero do chip do bot (ex: 5511999999999).',
       path: ['BOT_PHONE'],
+    }
+  )
+  .refine(
+    (data) => !data.DISCORD_ENABLED || data.DISCORD_TOKEN.length > 0,
+    {
+      message: 'DISCORD_TOKEN e obrigatorio quando DISCORD_ENABLED=true.',
+      path: ['DISCORD_TOKEN'],
+    }
+  )
+  .refine(
+    (data) => !data.DISCORD_ENABLED || data.DISCORD_GUILD_ID.length > 0,
+    {
+      message: 'DISCORD_GUILD_ID e obrigatorio quando DISCORD_ENABLED=true.',
+      path: ['DISCORD_GUILD_ID'],
     }
   )
 

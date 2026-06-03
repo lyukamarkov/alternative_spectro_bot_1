@@ -1,8 +1,8 @@
 /**
- * Comando /addrelease -- src/modules/releases/commands/addRelease.ts
+ * Comando addrelease -- src/modules/releases/commands/addRelease.ts
  *
  * Adiciona um lancamento ao calendario. Apenas admins.
- * Uso: /addrelease 2026-06-15 | Track Title | Artist Name
+ * Uso: <prefix>addrelease 2026-06-15 | Track Title | Artist Name
  *
  * Nao permite duplicatas com mesmo titulo e data.
  * Auto-sync: incrementa o contador de releases de cada artista no ranking.
@@ -11,7 +11,7 @@
 import { and, eq } from 'drizzle-orm'
 
 import { CONTENT } from '../../../content/index.js'
-import type { CommandContext } from '../../../core/router.js'
+import type { CommandContext } from '../../../core/commands.js'
 import { db } from '../../../db/index.js'
 import { artists, releases } from '../../../db/schema.js'
 import { env } from '../../../config/env.js'

@@ -1,18 +1,18 @@
 /**
- * Comando /clearreleases -- src/modules/releases/commands/clearReleases.ts
+ * Comando clearreleases -- src/modules/releases/commands/clearReleases.ts
  *
  * Remove releases em lote. Apenas admins.
  *
  * Uso:
- *   /clearreleases           -- remove TODOS os releases
- *   /clearreleases 2026-06   -- remove todos os releases de junho 2026
+ *   <prefix>clearreleases           -- remove TODOS os releases
+ *   <prefix>clearreleases 2026-06   -- remove todos os releases de junho 2026
  */
 
 import { like, sql } from 'drizzle-orm'
 import { decrementArtistCounts } from '../../artists/utils.js'
 
 import { CONTENT } from '../../../content/index.js'
-import type { CommandContext } from '../../../core/router.js'
+import type { CommandContext } from '../../../core/commands.js'
 import { db } from '../../../db/index.js'
 import { releases } from '../../../db/schema.js'
 import { env } from '../../../config/env.js'

@@ -1,11 +1,11 @@
 /**
- * Comando /delrelease -- src/modules/releases/commands/delRelease.ts
+ * Comando delrelease -- src/modules/releases/commands/delRelease.ts
  *
  * Remove um lancamento. Apenas admins.
  *
  * Uso:
- *   /delrelease 7              -- por ID
- *   /delrelease HYPERSONIC FUNK -- por titulo (busca case-insensitive)
+ *   <prefix>delrelease 7              -- por ID
+ *   <prefix>delrelease HYPERSONIC FUNK -- por titulo (busca case-insensitive)
  *
  * Se o titulo corresponder a mais de um release, lista os IDs para o admin escolher.
  */
@@ -13,7 +13,7 @@
 import { eq, like } from 'drizzle-orm'
 
 import { CONTENT } from '../../../content/index.js'
-import type { CommandContext } from '../../../core/router.js'
+import type { CommandContext } from '../../../core/commands.js'
 import { db } from '../../../db/index.js'
 import { releases } from '../../../db/schema.js'
 import { env } from '../../../config/env.js'

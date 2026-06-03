@@ -8,7 +8,7 @@
  * Resposta: Pong! (latencia em ms)
  */
 
-import type { CommandContext } from '../../../core/router.js'
+import type { CommandContext } from '../../../core/commands.js'
 
 export function handlePing(ctx: CommandContext): void {
   // msg.messageTimestamp e o timestamp do servidor WA (em segundos)

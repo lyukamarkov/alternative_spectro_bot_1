@@ -1,25 +1,18 @@
 /**
- * Verificacao de permissoes — src/core/permissions.ts
+ * Verificacao de permissoes -- src/core/permissions.ts
  *
- * REGRA: esta e a UNICA porta de entrada para verificar se alguem e
- * dono ou admin do bot. Nenhum outro arquivo faz essa checagem diretamente.
- *
- * Logica de permissoes:
- *   Owner  (BOT_OWNERS no .env) — controle total: grupo on/off, gerenciar admins, etc.
- *   Admin  (BOT_ADMINS no .env) — atualizar conteudo: releases, regras, links, etc.
- *   Outros — apenas comandos publicos: !help, !releases, !rules, etc.
- *
- * Nota sobre JIDs no Baileys 7:
- *   O WhatsApp usa dois formatos de JID:
- *   - "5524999999999:1@s.whatsapp.net"  (formato classico, com numero de dispositivo)
- *   - "184366...@lid"                   (formato LID — anonimo, sem numero de telefone)
- *
- *   Para comparar com BOT_OWNERS/BOT_ADMINS (que sao numeros de telefone),
- *   precisamos extrair o numero do JID @s.whatsapp.net.
- *   JIDs @lid nao tem numero de telefone — retornam permissao negada por seguranca.
+ * Esta e a unica porta de entrada para verificar se alguem e dono ou
+ * admin do bot. WhatsApp usa telefone/JID; Discord usa user IDs e role IDs.
  */
 
 import { env } from '../config/env.js'
+import type { ChatPlatform } from './commands.js'
+
+export interface PermissionIdentity {
+  platform: ChatPlatform
+  id: string
+  roleIds?: string[]
+}
 
 // ---------------------------------------------------------------------------
 // Normalizacao de JID
@@ -31,12 +24,11 @@ import { env } from '../config/env.js'
  * Exemplos:
  *   "5524999999999:1@s.whatsapp.net" -> "5524999999999"
  *   "5524999999999@s.whatsapp.net"   -> "5524999999999"
- *   "184366382910@lid"               -> "" (LID nao tem telefone — nega permissao)
+ *   "184366382910@lid"               -> "" (LID nao tem telefone)
  *   ""                               -> ""
  */
 export function jidToPhone(jid: string): string {
   if (!jid || jid.endsWith('@lid')) return ''
-  // Remove o numero de dispositivo (:1) e o dominio (@s.whatsapp.net)
   return jid.split('@')[0]?.split(':')[0] ?? ''
 }
 
@@ -44,23 +36,39 @@ export function jidToPhone(jid: string): string {
 // Verificacoes de permissao
 // ---------------------------------------------------------------------------
 
-/**
- * Retorna true se o JID pertence a um dono do bot.
- * Donos tem controle total — podem ativar/desativar grupos, gerenciar admins, etc.
- */
-export function isOwner(jid: string): boolean {
-  const phone = jidToPhone(jid)
-  if (!phone) return false
-  return env.BOT_OWNERS.includes(phone)
+export function isOwner(identity: string | PermissionIdentity): boolean {
+  if (typeof identity === 'string') {
+    const phone = jidToPhone(identity)
+    if (!phone) return false
+    return env.BOT_OWNERS.includes(phone)
+  }
+
+  if (identity.platform === 'whatsapp') {
+    const phone = jidToPhone(identity.id)
+    if (!phone) return false
+    return env.BOT_OWNERS.includes(phone)
+  }
+
+  return env.DISCORD_OWNER_IDS.includes(identity.id)
 }
 
-/**
- * Retorna true se o JID pertence a um admin do bot.
- * Donos tambem sao considerados admins (hierarquia inclusiva).
- */
-export function isBotAdmin(jid: string): boolean {
-  const phone = jidToPhone(jid)
-  if (!phone) return false
-  // Owners tem todos os privilégios de admin
-  return env.BOT_ADMINS.includes(phone) || env.BOT_OWNERS.includes(phone)
+export function isBotAdmin(identity: string | PermissionIdentity): boolean {
+  if (isOwner(identity)) return true
+
+  if (typeof identity === 'string') {
+    const phone = jidToPhone(identity)
+    if (!phone) return false
+    return env.BOT_ADMINS.includes(phone)
+  }
+
+  if (identity.platform === 'whatsapp') {
+    const phone = jidToPhone(identity.id)
+    if (!phone) return false
+    return env.BOT_ADMINS.includes(phone)
+  }
+
+  return (
+    env.DISCORD_ADMIN_IDS.includes(identity.id) ||
+    (identity.roleIds ?? []).some((roleId) => env.DISCORD_ADMIN_ROLE_IDS.includes(roleId))
+  )
 }

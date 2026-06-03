@@ -11,17 +11,17 @@ import { schedule } from 'node-cron'
 import { eq } from 'drizzle-orm'
 import type { Logger } from 'pino'
 
-import { CONTENT, type Lang } from '../content/index.js'
+import { CONTENT } from '../content/index.js'
 import { env } from '../config/env.js'
 import { db } from '../db/index.js'
-import { groups, releases } from '../db/schema.js'
-import type { WaClient } from '../core/waClient.js'
+import { releases } from '../db/schema.js'
+import type { Broadcaster } from '../core/broadcaster.js'
 
 // ---------------------------------------------------------------------------
 // Start
 // ---------------------------------------------------------------------------
 
-export function startReleaseNotifier(client: WaClient, logger: Logger): void {
+export function startReleaseNotifier(broadcaster: Broadcaster, logger: Logger): void {
   const log = logger.child({ module: 'release-notifier' })
 
   // Roda todo dia as RELEASE_NOTIFY_HOUR:00 no timezone configurado
@@ -29,7 +29,7 @@ export function startReleaseNotifier(client: WaClient, logger: Logger): void {
 
   schedule(
     cronExpr,
-    () => { void checkAndNotify(client, log) },
+    () => { void checkAndNotify(broadcaster, log) },
     { timezone: env.TIMEZONE }
   )
 
@@ -43,7 +43,7 @@ export function startReleaseNotifier(client: WaClient, logger: Logger): void {
 // Job principal
 // ---------------------------------------------------------------------------
 
-async function checkAndNotify(client: WaClient, logger: Logger): Promise<void> {
+async function checkAndNotify(broadcaster: Broadcaster, logger: Logger): Promise<void> {
   const today = getTodayStr(env.TIMEZONE)
   logger.info({ today }, 'Verificando lancamentos do dia')
 
@@ -58,30 +58,17 @@ async function checkAndNotify(client: WaClient, logger: Logger): Promise<void> {
     return
   }
 
-  // Todos os grupos com bot ativo
-  const activeGroups = db
-    .select()
-    .from(groups)
-    .where(eq(groups.enabled, true))
-    .all()
-
-  if (activeGroups.length === 0) {
-    logger.warn('Nenhum grupo ativo para notificar')
-    return
-  }
-
   for (const release of todaysReleases) {
     logger.info({ title: release.title, artist: release.artist }, 'Notificando lancamento')
 
-    for (const group of activeGroups) {
-      const lang = (group.language ?? 'us') as Lang
-      const msg = CONTENT[lang].releaseNotification
+    const sent = broadcaster.sendToEnabledChannels((lang) =>
+      CONTENT[lang].releaseNotification
         .replace('{{title}}', release.title)
-        .replace('{{artist}}', release.artist)
+        .replace('{{artist}}', release.artist),
+      true
+    )
 
-      // automated = true: respeita janela horaria anti-ban
-      client.sendText(group.jid, msg, true)
-    }
+    if (sent === 0) logger.warn('Nenhum canal ativo para notificar')
 
     // Remove do banco -- ja foi lancado
     db.delete(releases).where(eq(releases.id, release.id)).run()
