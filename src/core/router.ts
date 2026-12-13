@@ -16,9 +16,19 @@ import type { Logger } from 'pino'
 
 import { env } from '../config/env.js'
 import type { Lang } from '../content/index.js'
+import {
+  isAutoSaiEnabled,
+  isOpenSaiEnabled,
+} from '../modules/ai/aiSettings.js'
 import { getChannelSettings } from './channelSettings.js'
-import type { CommandContext, CommandHandler, IncomingCommand } from './commands.js'
+import type {
+  CommandContext,
+  CommandHandler,
+  IncomingCommand,
+  MediaPayload,
+} from './commands.js'
 import { isBotAdmin, isOwner } from './permissions.js'
+import { isPlatformEnabled } from './platformSettings.js'
 import type { IncomingMessage, WaClient } from './waClient.js'
 
 // ---------------------------------------------------------------------------
@@ -26,7 +36,10 @@ import type { IncomingMessage, WaClient } from './waClient.js'
 // ---------------------------------------------------------------------------
 
 class RateLimiter {
-  private readonly counts = new Map<string, { count: number; windowStart: number }>()
+  private readonly counts = new Map<
+    string,
+    { count: number; windowStart: number }
+  >()
   private readonly maxPerMin: number
 
   constructor(maxPerMin: number) {
@@ -89,10 +102,13 @@ export class Router {
    */
   async handleCommand(incoming: IncomingCommand): Promise<void> {
     const { text } = incoming
+    const hasPrefix = text.startsWith(env.BOT_PREFIX)
 
-    if (!text.startsWith(env.BOT_PREFIX)) return
+    if (!hasPrefix && incoming.implicitCommand !== 'sai') return
 
-    const parts = text.slice(env.BOT_PREFIX.length).trim().split(/\s+/)
+    const parts = hasPrefix
+      ? text.slice(env.BOT_PREFIX.length).trim().split(/\s+/)
+      : [incoming.implicitCommand!, ...text.trim().split(/\s+/).filter(Boolean)]
     const command = parts[0]?.toLowerCase() ?? ''
     const args = parts.slice(1)
 
@@ -113,12 +129,42 @@ export class Router {
       roleIds: incoming.permissionRoleIds ?? [],
     }
     const senderIsOwner = isOwner(permissionIdentity)
+    const senderIsAdmin = isBotAdmin(permissionIdentity)
     const isChannelCommand = command === 'group' || command === 'channel'
+    const isPlatformCommand =
+      command === 'whatsapp' ||
+      command === 'wa' ||
+      command === 'discord' ||
+      command === 'dc'
+    const isOpenSaiCommand =
+      command === 'opensai' ||
+      command === 'closesai' ||
+      command === 'autossai' ||
+      command === 'autosai'
+    const isSaiCommand = command === 'sai'
+    const isAiAdminCommand = command === 'ai'
+
+    // Se a plataforma estiver desativada globalmente (off), SOMENTE donos e admins
+    // autorizados recebem resposta do bot. Membros comuns sao ignorados.
+    if (!isPlatformEnabled(incoming.platform) && !senderIsAdmin) {
+      this.logger.debug(
+        { platform: incoming.platform, senderId: incoming.senderId, command },
+        'Plataforma desativada globalmente para membros comuns -- comando ignorado'
+      )
+      return
+    }
 
     if (!incoming.enabled) {
-      if (isChannelCommand && senderIsOwner) {
-        // Permite somente group/channel on/off de donos em conversas nao autorizadas.
-      } else {
+      const allowedInDisabledChat =
+        (isChannelCommand && senderIsAdmin) ||
+        ((isChannelCommand ||
+          isPlatformCommand ||
+          isOpenSaiCommand ||
+          isAiAdminCommand) &&
+          senderIsOwner) ||
+        (isSaiCommand && (isOpenSaiEnabled() || senderIsOwner))
+
+      if (!allowedInDisabledChat) {
         return
       }
     }
@@ -140,13 +186,19 @@ export class Router {
       senderId: incoming.senderId,
       groupJid: incoming.conversationId,
       senderJid: incoming.senderId,
+      senderName: incoming.senderName,
+      isDirectMessage: incoming.isDirectMessage,
       text,
       command,
       args,
       lang: incoming.lang,
       isOwner: senderIsOwner,
-      isBotAdmin: isBotAdmin(permissionIdentity),
+      isBotAdmin: senderIsAdmin,
       reply: incoming.reply,
+      replyMedia: incoming.replyMedia,
+      mentions: incoming.mentions,
+      quotedSenderId: incoming.quotedSenderId,
+      autoTriggered: !hasPrefix && incoming.implicitCommand === 'sai',
     }
 
     this.logger.info(
@@ -173,40 +225,130 @@ export class Router {
   ): Promise<IncomingCommand | null> {
     if (!msg.key || !msg.message) return null
 
-    const groupJid = msg.key.remoteJid ?? ''
-    if (!groupJid.endsWith('@g.us')) return null
+    const remoteJid = msg.key.remoteJid ?? ''
+    if (
+      !remoteJid ||
+      remoteJid === 'status@broadcast' ||
+      remoteJid.endsWith('@broadcast') ||
+      remoteJid.endsWith('@newsletter')
+    ) {
+      return null
+    }
 
-    const senderJid = msg.key.participant ?? ''
+    const isGroup = remoteJid.endsWith('@g.us')
+    const isDirect =
+      remoteJid.endsWith('@s.whatsapp.net') || remoteJid.endsWith('@lid')
+    if (!isGroup && !isDirect) return null
+
+    const senderJid = isGroup ? (msg.key.participant ?? '') : remoteJid
     if (!senderJid) return null
 
-    if (msg.key.fromMe) return null
+    const rawText =
+      msg.message.conversation ?? msg.message.extendedTextMessage?.text ?? ''
+    const hasPrefix = rawText.startsWith(env.BOT_PREFIX)
 
-    const text =
-      msg.message.conversation ??
-      msg.message.extendedTextMessage?.text ??
-      ''
+    const contextInfo =
+      msg.message.extendedTextMessage?.contextInfo ??
+      msg.message.imageMessage?.contextInfo ??
+      msg.message.videoMessage?.contextInfo
+    const mentions = (contextInfo?.mentionedJid ?? []).filter(
+      Boolean
+    ) as string[]
+    const quotedSenderId = contextInfo?.participant ?? undefined
 
-    if (!text.startsWith(env.BOT_PREFIX)) return null
+    let normalizedText = rawText
+    let implicitCommand: 'sai' | undefined
+
+    if (!hasPrefix) {
+      // Nunca dispara modo automatico em mensagens enviadas pelo proprio aparelho do bot
+      // para evitar responder conversas pessoais do dono com outros contatos ou gerar loops.
+      if (msg.key.fromMe) return null
+      if (!isAutoSaiEnabled()) return null
+
+      if (isGroup) {
+        const botMentioned = mentions.some(
+          (mentionJid) => client.isBotJid?.(mentionJid) ?? false
+        )
+        const botQuoted = quotedSenderId
+          ? (client.isBotJid?.(quotedSenderId) ?? false)
+          : false
+        if (!botMentioned && !botQuoted) return null
+
+        normalizedText = stripBotMentions(rawText, mentions, client).trim()
+      } else {
+        normalizedText = rawText.trim()
+      }
+
+      if (!normalizedText) return null
+      implicitCommand = 'sai'
+    }
 
     // Resolve o numero de telefone antes da checagem de permissao.
-    // Em grupos, Baileys 7 pode entregar JIDs @lid sem telefone visivel.
-    const senderPhone = await client.resolvePhoneAsync(groupJid, senderJid)
+    // Se a mensagem partiu do proprio aparelho do bot (fromMe), identifica como BOT_PHONE
+    // permitindo que o dono teste ou execute comandos no chat consigo mesmo ou em grupos.
+    const senderPhone = msg.key.fromMe
+      ? env.BOT_PHONE
+      : await client.resolvePhoneAsync(remoteJid, senderJid)
+    const senderName =
+      msg.pushName?.trim() ||
+      client.getDisplayName(senderJid) ||
+      senderPhone ||
+      undefined
 
-    const channel = getChannelSettings('whatsapp', groupJid)
-    const groupEnabled = channel?.enabled ?? false
+    const channel = getChannelSettings('whatsapp', remoteJid)
+    const groupEnabled = isGroup ? (channel?.enabled ?? false) : false
     const groupLang = (channel?.language ?? 'us') as Lang
 
     return {
       platform: 'whatsapp',
-      conversationId: groupJid,
+      conversationId: remoteJid,
       guildId: undefined,
       conversationName: channel?.name ?? undefined,
       senderId: senderJid,
       permissionId: senderPhone || senderJid,
-      text,
+      senderName,
+      isDirectMessage: isDirect,
+      text: normalizedText,
       enabled: groupEnabled,
       lang: groupLang,
-      reply: (replyText: string) => client.sendText(groupJid, replyText),
+      mentions,
+      quotedSenderId,
+      implicitCommand,
+      reply: (replyText: string) => {
+        void client.sendText(remoteJid, replyText).catch((err: unknown) => {
+          this.logger.error(
+            { err, remoteJid },
+            'Erro ao responder mensagem WhatsApp'
+          )
+        })
+      },
+      replyMedia: async (media: MediaPayload) => {
+        try {
+          return await client.sendMedia(remoteJid, media)
+        } catch (err) {
+          this.logger.error(
+            { err, remoteJid, type: media.type },
+            'Erro ao responder midia WhatsApp'
+          )
+          return false
+        }
+      },
     }
   }
+}
+
+function stripBotMentions(
+  text: string,
+  mentions: string[],
+  client: WaClient
+): string {
+  let cleaned = text
+  for (const mentionJid of mentions) {
+    if (!client.isBotJid?.(mentionJid)) continue
+    const userPart = mentionJid.split('@')[0]?.split(':')[0]
+    if (!userPart) continue
+    const escaped = userPart.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    cleaned = cleaned.replace(new RegExp(`@${escaped}\\b`, 'g'), ' ')
+  }
+  return cleaned.replace(/\s+/g, ' ').trim()
 }

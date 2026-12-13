@@ -10,6 +10,14 @@ import type { Lang } from '../content/index.js'
 
 export type ChatPlatform = 'whatsapp' | 'discord'
 
+export interface MediaPayload {
+  type: 'image' | 'video' | 'audio' | 'document'
+  buffer: Buffer
+  mimetype?: string
+  caption?: string
+  fileName?: string
+}
+
 export interface IncomingCommand {
   /** Canal de origem da mensagem */
   platform: ChatPlatform
@@ -25,6 +33,10 @@ export interface IncomingCommand {
   permissionId: string
   /** Cargos do remetente no canal de origem, quando existirem */
   permissionRoleIds?: string[]
+  /** Nome de exibicao do autor da mensagem, quando disponivel */
+  senderName?: string
+  /** true quando a mensagem veio de chat privado (DM/PV) */
+  isDirectMessage?: boolean
   /** Texto completo da mensagem recebida */
   text: string
   /** Se o canal/conversa esta autorizado a operar */
@@ -33,6 +45,14 @@ export interface IncomingCommand {
   lang: Lang
   /** Envia uma resposta pelo mesmo canal de origem */
   reply: (text: string) => void
+  /** Envia uma resposta de midia pelo mesmo canal de origem */
+  replyMedia?: (media: MediaPayload) => Promise<boolean>
+  /** Identificadores de usuarios mencionados na mensagem (@mention) */
+  mentions?: string[]
+  /** Identificador do autor da mensagem citada/respondida, se houver */
+  quotedSenderId?: string
+  /** Comando implicito quando o modo auto-chat sem prefixo esta ativo */
+  implicitCommand?: 'sai'
 }
 
 /**
@@ -54,6 +74,10 @@ export interface CommandContext {
   groupJid: string
   /** JID/ID de quem enviou o comando */
   senderJid: string
+  /** Nome de exibicao do remetente, quando disponivel */
+  senderName?: string
+  /** true quando o comando foi enviado em chat privado (DM/PV) */
+  isDirectMessage?: boolean
   /** Texto completo da mensagem (ex: "<prefix>group on") */
   text: string
   /** Nome do comando sem o prefixo (ex: "group") */
@@ -68,6 +92,14 @@ export interface CommandContext {
   lang: Lang
   /** Envia uma resposta pelo canal de origem */
   reply: (text: string) => void
+  /** Envia uma resposta de midia pelo canal de origem */
+  replyMedia?: (media: MediaPayload) => Promise<boolean>
+  /** Identificadores de usuarios mencionados na mensagem (@mention) */
+  mentions?: string[]
+  /** Identificador do autor da mensagem citada/respondida, se houver */
+  quotedSenderId?: string
+  /** true quando acionado automaticamente sem o prefixo de comando */
+  autoTriggered?: boolean
 }
 
 export type CommandHandler = (ctx: CommandContext) => void | Promise<void>

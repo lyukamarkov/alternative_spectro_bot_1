@@ -14,13 +14,22 @@
 
 import { env } from '../../../config/env.js'
 import { CONTENT } from '../../../content/index.js'
-import { getChannelSettings, setChannelWelcomeEnabled } from '../../../core/channelSettings.js'
+import { formatOperationalTextForPlatform } from '../../../content/platformText.js'
+import {
+  getChannelSettings,
+  setChannelWelcomeEnabled,
+} from '../../../core/channelSettings.js'
 import type { CommandContext } from '../../../core/commands.js'
 
 export function handleWelcome(ctx: CommandContext): void {
   // Apenas admins do bot (inclui owners)
   if (!ctx.isBotAdmin) {
-    ctx.reply(CONTENT[ctx.lang].feedback.welcomeNoPermission)
+    ctx.reply(
+      formatOperationalTextForPlatform(
+        CONTENT[ctx.lang].feedback.welcomeNoPermission,
+        ctx.platform
+      )
+    )
     return
   }
 
@@ -39,15 +48,29 @@ export function handleWelcome(ctx: CommandContext): void {
   const alreadyEnabled = existing?.welcomeEnabled ?? false
 
   if (enabling && alreadyEnabled) {
-    ctx.reply(fb.welcomeOnAlready)
+    ctx.reply(
+      formatOperationalTextForPlatform(fb.welcomeOnAlready, ctx.platform)
+    )
     return
   }
   if (!enabling && !alreadyEnabled) {
-    ctx.reply(fb.welcomeOffAlready)
+    ctx.reply(
+      formatOperationalTextForPlatform(fb.welcomeOffAlready, ctx.platform)
+    )
     return
   }
 
-  setChannelWelcomeEnabled(ctx.platform, ctx.conversationId, enabling, ctx.senderId)
+  setChannelWelcomeEnabled(
+    ctx.platform,
+    ctx.conversationId,
+    enabling,
+    ctx.senderId
+  )
 
-  ctx.reply(enabling ? fb.welcomeOn : fb.welcomeOff)
+  ctx.reply(
+    formatOperationalTextForPlatform(
+      enabling ? fb.welcomeOn : fb.welcomeOff,
+      ctx.platform
+    )
+  )
 }

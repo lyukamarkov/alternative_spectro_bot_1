@@ -26,7 +26,13 @@ export function seedPromoIfEmpty(): void {
   const now = new Date()
   for (const label of PROMO_LABELS) {
     db.insert(promoItems)
-      .values({ label, active: true, cycleSent: false, createdAt: now, updatedAt: now })
+      .values({
+        label,
+        active: true,
+        cycleSent: false,
+        createdAt: now,
+        updatedAt: now,
+      })
       .onConflictDoNothing()
       .run()
   }

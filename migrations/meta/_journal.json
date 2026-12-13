@@ -43,6 +43,48 @@
       "when": 1780514504793,
       "tag": "0005_famous_leper_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1780600025159,
+      "tag": "0006_cultured_maggott",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1780602604292,
+      "tag": "0007_acoustic_shriek",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1784774319658,
+      "tag": "0008_mature_carmella_unuscione",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1791258372691,
+      "tag": "0009_tough_molly_hayes",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1791327525403,
+      "tag": "0010_wise_peter_quill",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1795490445808,
+      "tag": "0011_windy_vivisector",
+      "breakpoints": true
     }
   ]
 }

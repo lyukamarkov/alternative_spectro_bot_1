@@ -9,6 +9,7 @@
  */
 
 import { CONTENT } from '../../../content/index.js'
+import { formatOperationalTextForPlatform } from '../../../content/platformText.js'
 import type { CommandContext } from '../../../core/commands.js'
 
 export function handleHelp(ctx: CommandContext): void {
@@ -16,8 +17,13 @@ export function handleHelp(ctx: CommandContext): void {
 
   if (ctx.isBotAdmin) {
     // Admins e owners: comandos publicos + secao admin em uma unica mensagem
-    ctx.reply(c.help + '\n' + c.adminHelp)
+    ctx.reply(
+      formatOperationalTextForPlatform(
+        c.help + '\n' + c.adminHelp,
+        ctx.platform
+      )
+    )
   } else {
-    ctx.reply(c.help)
+    ctx.reply(formatOperationalTextForPlatform(c.help, ctx.platform))
   }
 }

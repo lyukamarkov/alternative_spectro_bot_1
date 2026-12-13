@@ -23,14 +23,19 @@ import type { Broadcaster } from '../core/broadcaster.js'
 // Start
 // ---------------------------------------------------------------------------
 
-export function startPromoSender(broadcaster: Broadcaster, logger: Logger): void {
+export function startPromoSender(
+  broadcaster: Broadcaster,
+  logger: Logger
+): void {
   const log = logger.child({ module: 'promo-sender' })
 
   const cronExpr = `0 ${env.PROMO_HOUR} * * *`
 
   schedule(
     cronExpr,
-    () => { void sendPromo(broadcaster, log) },
+    () => {
+      void sendPromo(broadcaster, log)
+    },
     { timezone: env.TIMEZONE }
   )
 
@@ -44,7 +49,10 @@ export function startPromoSender(broadcaster: Broadcaster, logger: Logger): void
 // Job principal
 // ---------------------------------------------------------------------------
 
-export async function sendPromo(broadcaster: Broadcaster, logger: Logger): Promise<void> {
+export async function sendPromo(
+  broadcaster: Broadcaster,
+  logger: Logger
+): Promise<void> {
   // Itens ativos ainda nao enviados no ciclo atual
   const pending = db
     .select()
@@ -93,11 +101,14 @@ async function dispatchPromo(
 
   logger.info({ label: chosen.label }, 'Enviando promo')
 
-  const sent = broadcaster.sendToEnabledChannels((lang) => {
+  const sent = await broadcaster.sendToEnabledChannels((lang) => {
     const msg = CONTENT[lang].promoMessages[chosen.label]
 
     if (!msg) {
-      logger.warn({ label: chosen.label, lang }, 'Template de promo nao encontrado')
+      logger.warn(
+        { label: chosen.label, lang },
+        'Template de promo nao encontrado'
+      )
       return undefined
     }
 

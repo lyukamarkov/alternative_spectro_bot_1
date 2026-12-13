@@ -12,14 +12,28 @@ import { like, sql } from 'drizzle-orm'
 import { decrementArtistCounts } from '../../artists/utils.js'
 
 import { CONTENT } from '../../../content/index.js'
+import { formatOperationalTextForPlatform } from '../../../content/platformText.js'
 import type { CommandContext } from '../../../core/commands.js'
 import { db } from '../../../db/index.js'
 import { releases } from '../../../db/schema.js'
 import { env } from '../../../config/env.js'
+import { isReleaseCalendarConfigured } from '../calendarStore.js'
 
 export function handleClearReleases(ctx: CommandContext): void {
   if (!ctx.isBotAdmin) {
-    ctx.reply(CONTENT[ctx.lang].feedback.welcomeNoPermission)
+    ctx.reply(
+      formatOperationalTextForPlatform(
+        CONTENT[ctx.lang].feedback.welcomeNoPermission,
+        ctx.platform
+      )
+    )
+    return
+  }
+
+  if (isReleaseCalendarConfigured()) {
+    ctx.reply(
+      `Releases are managed by the official calendar. Use ${env.BOT_PREFIX}releases update.`
+    )
     return
   }
 
@@ -44,7 +58,9 @@ export function handleClearReleases(ctx: CommandContext): void {
       return
     }
 
-    db.delete(releases).where(like(releases.date, `${month}-%`)).run()
+    db.delete(releases)
+      .where(like(releases.date, `${month}-%`))
+      .run()
     for (const r of rows) decrementArtistCounts(r.artist)
     ctx.reply(
       fb.releasesMonthCleared

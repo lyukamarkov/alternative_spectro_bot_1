@@ -9,8 +9,13 @@
 
 import { CONTENT, type Lang } from '../../../content/index.js'
 import { getChannelSettings } from '../../../core/channelSettings.js'
+import { isPlatformEnabled } from '../../../core/platformSettings.js'
 import type { ParticipantUpdate, WaClient } from '../../../core/waClient.js'
 import { jidToPhone } from '../../../core/permissions.js'
+import {
+  recordParticipantJoin,
+  recordParticipantLeave,
+} from '../services/activityTracker.js'
 
 export async function handleParticipantUpdate(
   update: ParticipantUpdate,
@@ -18,8 +23,22 @@ export async function handleParticipantUpdate(
 ): Promise<void> {
   const { groupJid, participants, action } = update
 
-  // Apenas entradas de novos membros
+  // Rastreamento de presenca no grupo
+  if (action === 'add') {
+    for (const p of participants) {
+      void recordParticipantJoin(groupJid, p)
+    }
+  } else if (action === 'remove' || action === 'leave') {
+    for (const p of participants) {
+      void recordParticipantLeave(groupJid, p)
+    }
+  }
+
+  // Apenas entradas de novos membros continuam para boas-vindas
   if (action !== 'add') return
+
+  // WhatsApp desativado globalmente
+  if (!isPlatformEnabled('whatsapp')) return
 
   // Consulta o grupo no banco
   const groupRow = getChannelSettings('whatsapp', groupJid)
@@ -62,12 +81,12 @@ async function sendWelcome(
   if (phone) {
     // Mencao normal -- @numero no texto + JID no array de mencoes
     const text = template.replace('{{mention}}', phone)
-    client.sendMentionText(groupJid, text, [mentionJid])
+    await client.sendMentionText(groupJid, text, [mentionJid])
   } else {
     // Nao foi possivel resolver o JID -- mensagem generica sem mencao
     const text = template
       .replace(', @{{mention}}', '')
       .replace('@{{mention}}', '')
-    client.sendText(groupJid, text)
+    await client.sendText(groupJid, text)
   }
 }

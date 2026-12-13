@@ -6,16 +6,23 @@ import { env } from './config/env.js'
 import { logger } from './core/logger.js'
 import { BaileysClient } from './core/baileys/baileysClient.js'
 import { Broadcaster, type BroadcastClient } from './core/broadcaster.js'
+import { ConnectionSupervisor } from './core/connectionSupervisor.js'
+import { DiscordContentSync } from './content/discordSync.js'
 import { DiscordClient } from './core/discord/discordClient.js'
 import { MockWaClient } from './core/mockWaClient.js'
 import { Router } from './core/router.js'
 import type { WaClient } from './core/waClient.js'
 
 import { handleParticipantUpdate } from './modules/groups/events/participantUpdate.js'
+import { recordMessageActivity } from './modules/groups/services/activityTracker.js'
+import { moderateWhatsAppMessage } from './modules/moderation/services/messageModerator.js'
 import { registerCommands } from './modules/registerCommands.js'
+import { SpectroAiService } from './modules/ai/spectroAiService.js'
 
-import { startReleaseNotifier } from './scheduler/releaseNotifier.js'
+import { startAiSessionCleaner } from './scheduler/aiSessionCleaner.js'
+import { startReleaseCalendarSender } from './scheduler/releaseNotifier.js'
 import { startPromoSender } from './scheduler/promoSender.js'
+import { startGhostScheduler } from './scheduler/ghostScheduler.js'
 import './db/index.js'
 import { seedPromoIfEmpty } from './db/seedPromo.js'
 
@@ -34,14 +41,13 @@ async function main(): Promise<void> {
           pairingMethod: env.PAIRING_METHOD,
           botPhone: env.BOT_PHONE,
         })
-  const discordClient = env.DISCORD_ENABLED ? new DiscordClient({ logger }) : null
-
-  const router = new Router(logger)
-  registerCommands(router)
-
-  waClient.onMessage((msg) => router.handle(msg, waClient))
-  waClient.onParticipantUpdate((update) => handleParticipantUpdate(update, waClient))
-  discordClient?.onCommand((command) => router.handleCommand(command))
+  const discordClient = env.DISCORD_ENABLED
+    ? new DiscordClient({ logger })
+    : null
+  const contentSync = discordClient
+    ? new DiscordContentSync(discordClient, logger)
+    : null
+  contentSync?.attach()
 
   const broadcastClients: BroadcastClient[] = [
     {
@@ -56,16 +62,61 @@ async function main(): Promise<void> {
   }
 
   const broadcaster = new Broadcaster(broadcastClients, logger)
+  const router = new Router(logger)
+  const spectroAiService = new SpectroAiService({ logger })
+  registerCommands(router, {
+    broadcaster,
+    contentSync,
+    discordClient,
+    spectroAiService,
+    waClient,
+  })
+
+  waClient.onMessage(async (msg) => {
+    const groupJid = msg.key?.remoteJid
+    const participantJid = msg.key?.participant
+    if (groupJid?.endsWith('@g.us') && !msg.key?.fromMe && participantJid) {
+      const ts = msg.messageTimestamp
+        ? new Date(Number(msg.messageTimestamp) * 1000)
+        : new Date()
+      void recordMessageActivity(groupJid, participantJid, ts)
+
+      const wasModerated = await moderateWhatsAppMessage(msg, waClient, logger)
+      if (wasModerated) return
+    }
+    void router.handle(msg, waClient)
+  })
+  waClient.onParticipantUpdate((update) =>
+    handleParticipantUpdate(update, waClient)
+  )
+  discordClient?.onCommand((command) => router.handleCommand(command))
+  const waSupervisor = new ConnectionSupervisor({
+    platform: 'whatsapp',
+    client: waClient,
+    logger,
+  })
+  const discordSupervisor = discordClient
+    ? new ConnectionSupervisor({
+        platform: 'discord',
+        client: discordClient,
+        logger,
+        onConnected: async () => {
+          const synced = await contentSync?.syncAll()
+          logger.info({ synced: synced ?? 0 }, 'Fontes de conteudo sincronizadas')
+        },
+      })
+    : null
 
   const shutdown = async (signal: string): Promise<void> => {
     logger.info(`Sinal ${signal} recebido -- encerrando...`)
-    await discordClient?.disconnect()
-    await waClient.disconnect()
+    waSupervisor.stop()
+    discordSupervisor?.stop()
+    await Promise.allSettled([waClient.disconnect(), discordClient?.disconnect()])
     logger.info('Bot encerrado. Ate logo!')
     process.exit(0)
   }
 
-  process.on('SIGINT',  () => void shutdown('SIGINT'))
+  process.on('SIGINT', () => void shutdown('SIGINT'))
   process.on('SIGTERM', () => void shutdown('SIGTERM'))
 
   logger.info(
@@ -74,22 +125,20 @@ async function main(): Promise<void> {
       : 'Iniciando conexao com o WhatsApp...'
   )
 
-  try {
-    await waClient.connect()
-
-    if (discordClient) {
-      logger.info('Iniciando conexao com o Discord...')
-      await discordClient.connect()
-    }
-
-    logger.info('Bot online e pronto para receber comandos.')
-    logger.info('Pressione Ctrl+C para encerrar.')
-    startReleaseNotifier(broadcaster, logger)
-    startPromoSender(broadcaster, logger)
-  } catch (err) {
-    logger.error({ err }, 'Falha ao conectar. Verifique os logs acima.')
-    process.exit(1)
+  // Cada plataforma inicia no seu proprio supervisor. Uma indisponibilidade
+  // inicial em um canal nao bloqueia nem encerra o outro.
+  waSupervisor.start()
+  if (discordSupervisor) {
+    logger.info('Iniciando conexao com o Discord...')
+    discordSupervisor.start()
   }
+
+  startReleaseCalendarSender(broadcaster, logger)
+  startPromoSender(broadcaster, logger)
+  startGhostScheduler(waClient, logger)
+  startAiSessionCleaner(spectroAiService, logger)
+  logger.info('Supervisores de canal iniciados; bot pronto para operar.')
+  logger.info('Pressione Ctrl+C para encerrar.')
 }
 
 main().catch((err: unknown) => {

@@ -19,9 +19,9 @@ export function handleGroupId(ctx: CommandContext): void {
   if (ctx.platform === 'discord') {
     ctx.reply(
       `*Discord Channel ID*\n\n` +
-      `\`${ctx.conversationId}\`\n\n` +
-      `*Discord Guild ID*\n\n` +
-      `\`${ctx.guildId ?? 'unknown'}\``
+        `\`${ctx.conversationId}\`\n\n` +
+        `*Discord Guild ID*\n\n` +
+        `\`${ctx.guildId ?? 'unknown'}\``
     )
     return
   }

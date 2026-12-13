@@ -33,11 +33,16 @@ export function getChannelSettings(
   return db
     .select()
     .from(channels)
-    .where(and(eq(channels.platform, platform), eq(channels.externalId, externalId)))
+    .where(
+      and(eq(channels.platform, platform), eq(channels.externalId, externalId))
+    )
     .get()
 }
 
-export function getChannelLanguage(platform: ChatPlatform, externalId: string): Lang {
+export function getChannelLanguage(
+  platform: ChatPlatform,
+  externalId: string
+): Lang {
   return (getChannelSettings(platform, externalId)?.language ?? 'us') as Lang
 }
 
@@ -52,7 +57,8 @@ export function upsertChannelSettings(input: UpsertChannelInput): void {
   if (input.name !== undefined) updateSet.name = input.name
   if (input.enabled !== undefined) updateSet.enabled = input.enabled
   if (input.language !== undefined) updateSet.language = input.language
-  if (input.welcomeEnabled !== undefined) updateSet.welcomeEnabled = input.welcomeEnabled
+  if (input.welcomeEnabled !== undefined)
+    updateSet.welcomeEnabled = input.welcomeEnabled
 
   db.insert(channels)
     .values({
@@ -74,7 +80,9 @@ export function upsertChannelSettings(input: UpsertChannelInput): void {
     .run()
 }
 
-export function setChannelEnabled(input: UpsertChannelInput & { enabled: boolean }): void {
+export function setChannelEnabled(
+  input: UpsertChannelInput & { enabled: boolean }
+): void {
   upsertChannelSettings(input)
 }
 

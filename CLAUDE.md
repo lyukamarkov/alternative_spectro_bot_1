@@ -15,6 +15,8 @@ Spectro Bot e o bot privado multi-canal da Ruz Records. Ele conecta no WhatsApp 
 
 Para rodar sem conectar WhatsApp real, use `WA_CLIENT=mock`. Isso e util para validar Discord ou comandos sem parear Baileys.
 
+Para hospedar e rodar o bot direto de um celular Android via Termux, veja `docs/termux.md` e os scripts `scripts/termux-setup.sh` / `scripts/termux-start.sh`. E um caminho adicional; nao substitui o fluxo acima.
+
 ## Estrutura
 
 ```text
@@ -29,10 +31,15 @@ Para rodar sem conectar WhatsApp real, use `WA_CLIENT=mock`. Isso e util para va
 |-- migrations/                  Historico versionado do schema SQLite
 |-- scripts/                     Scripts operacionais manuais
 |-- docs/                        Documentacao tecnica atual
-|-- archive/project-history/     Briefings e handoffs historicos arquivados
+|-- archive/                     Historico, relatorios e artefatos fora do fluxo principal
+|   |-- project-history/         Briefings e handoffs historicos
+|   |-- reports/                 Relatorios e documentos de sessao
+|   |-- proposals/               Propostas e textos de planejamento
+|   |-- generated/               Builds e artefatos gerados arquivados
+|   `-- external-reference/      Codigo externo de consulta arquivado
 |-- auth/                        Sessao local do WhatsApp, ignorada pelo Git
 |-- data/                        Banco SQLite local, ignorado pelo Git
-`-- reference/                   Codigo externo de consulta, ignorado pelo Git
+`-- node_modules/                Dependencias locais, ignoradas pelo Git
 ```
 
 ## Convencoes
@@ -44,19 +51,24 @@ Para rodar sem conectar WhatsApp real, use `WA_CLIENT=mock`. Isso e util para va
 - Configuracao de conversas/canais passa por `src/core/channelSettings.ts`.
 - Envio WhatsApp passa por `WaClient` e `OutboundQueue`; envio Discord passa por `DiscordClient`.
 - Jobs automaticos enviam por `Broadcaster`, nao por cliente direto.
+- Datas, horas e janelas operacionais passam por `src/core/time.ts`.
 - Mudancas de banco passam por `src/db/schema.ts` e nova migration Drizzle.
-- Conteudo enviado aos canais fica em `src/content/index.ts`.
+- Conteudo estatico de fallback fica em `src/content/index.ts`.
+- Comandos publicos de informacao devem ler conteudo por `src/content/provider.ts`.
+- Fontes oficiais do Discord ficam em `content_sources`; snapshots consumidos pelos comandos ficam em `content_items`.
+- Aliases humanos para mencoes Discord ficam em `mention_aliases` e sao renderizados somente no `DiscordClient`.
+- Rode `npm.cmd run lint`, `npm.cmd run typecheck` e `npm.cmd run test:run` antes de entregar mudancas de codigo.
 - Documentacao do projeto fica em portugues. Mensagens do bot podem ser multilingues.
 
 ## O Que Nao Fazer
 
-- Nao commitar `.env`, `auth/`, `data/`, `logs/`, `reference/` ou qualquer arquivo com JIDs, telefones reais, tokens Discord ou chaves de sessao.
+- Nao commitar `.env`, `auth/`, `data/`, `logs/`, `archive/external-reference/` ou qualquer arquivo com JIDs, telefones reais, tokens Discord ou chaves de sessao.
 - Nao enviar mensagem diretamente pelo socket Baileys fora da fila de outbound.
 - Nao espalhar regras de permissao fora de `src/core/permissions.ts`.
 - Nao editar migrations antigas ja aplicadas; crie uma nova migration.
 - Nao apagar arquivos historicos direto; mova para `archive/` quando precisarem sair do fluxo principal.
 - Nao assumir que JIDs de grupo sempre contem telefone. No Baileys 7, participantes podem chegar como `@lid`.
-- Nao deixar `reference/` entrar no escopo de testes do projeto.
+- Nao deixar referencia externa arquivada entrar no escopo de testes do projeto.
 
 ## Como Contribuir
 
@@ -66,4 +78,4 @@ Para adicionar estado persistente, atualize `src/db/schema.ts`, gere uma migrati
 
 Para adicionar texto enviado aos canais, edite `src/content/index.ts` mantendo as chaves de idioma `us`, `es` e `br` sincronizadas.
 
-Para investigar comportamento do Baileys, consulte `reference/` localmente, mas nao importe nada de la no projeto.
+Para investigar comportamento do Baileys, consulte `archive/external-reference/reference/` localmente, mas nao importe nada de la no projeto.

@@ -1,8 +1,14 @@
 import type { ChatPlatform } from './commands.js'
 
-export function formatForPlatform(text: string, platform: ChatPlatform): string {
+export function formatForPlatform(
+  text: string,
+  platform: ChatPlatform
+): string {
   if (platform === 'whatsapp') return text
-  return text.replace(/\*(?!\s)([^*\n]+?)(?<!\s)\*/g, '**$1**')
+  return text.replace(
+    /(?<!\*)\*(?![\s*])([^*\n]+?)(?<![\s*])\*(?!\*)/g,
+    '**$1**'
+  )
 }
 
 export function splitDiscordMessage(text: string, maxLength = 1900): string[] {

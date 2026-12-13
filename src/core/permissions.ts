@@ -69,6 +69,8 @@ export function isBotAdmin(identity: string | PermissionIdentity): boolean {
 
   return (
     env.DISCORD_ADMIN_IDS.includes(identity.id) ||
-    (identity.roleIds ?? []).some((roleId) => env.DISCORD_ADMIN_ROLE_IDS.includes(roleId))
+    (identity.roleIds ?? []).some((roleId) =>
+      env.DISCORD_ADMIN_ROLE_IDS.includes(roleId)
+    )
   )
 }

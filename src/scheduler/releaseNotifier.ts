@@ -1,41 +1,45 @@
 /**
  * Release Notifier -- src/scheduler/releaseNotifier.ts
  *
- * Job diario que roda no horario configurado (RELEASE_NOTIFY_HOUR).
- * Para cada lancamento com data = hoje:
- *   1. Notifica todos os grupos ativos no idioma do grupo
- *   2. Remove o release do banco (ja foi lancado)
+ * Job diario que envia o calendario atual apenas aos grupos WhatsApp ativos.
+ * O Discord recebe a agenda somente quando um dono executa !releases update,
+ * evitando duplicacao no canal oficial.
  */
 
 import { schedule } from 'node-cron'
-import { eq } from 'drizzle-orm'
+import { asc, gte } from 'drizzle-orm'
 import type { Logger } from 'pino'
 
-import { CONTENT } from '../content/index.js'
 import { env } from '../config/env.js'
 import { db } from '../db/index.js'
 import { releases } from '../db/schema.js'
 import type { Broadcaster } from '../core/broadcaster.js'
+import { getDateInTimezone } from '../core/time.js'
+import { formatReleaseCalendarMessage } from '../modules/releases/calendarMessage.js'
 
 // ---------------------------------------------------------------------------
 // Start
 // ---------------------------------------------------------------------------
 
-export function startReleaseNotifier(broadcaster: Broadcaster, logger: Logger): void {
-  const log = logger.child({ module: 'release-notifier' })
+export function startReleaseCalendarSender(
+  broadcaster: Broadcaster,
+  logger: Logger
+): void {
+  const log = logger.child({ module: 'release-calendar-sender' })
 
-  // Roda todo dia as RELEASE_NOTIFY_HOUR:00 no timezone configurado
-  const cronExpr = `0 ${env.RELEASE_NOTIFY_HOUR} * * *`
+  const cronExpr = `0 ${env.RELEASE_CALENDAR_HOUR} * * *`
 
   schedule(
     cronExpr,
-    () => { void checkAndNotify(broadcaster, log) },
+    () => {
+      void sendCurrentCalendar(broadcaster, log)
+    },
     { timezone: env.TIMEZONE }
   )
 
   log.info(
-    { hour: env.RELEASE_NOTIFY_HOUR, timezone: env.TIMEZONE },
-    'Release notifier agendado'
+    { hour: env.RELEASE_CALENDAR_HOUR, timezone: env.TIMEZONE },
+    'Envio diario do calendario de releases agendado'
   )
 }
 
@@ -43,49 +47,38 @@ export function startReleaseNotifier(broadcaster: Broadcaster, logger: Logger): 
 // Job principal
 // ---------------------------------------------------------------------------
 
-async function checkAndNotify(broadcaster: Broadcaster, logger: Logger): Promise<void> {
-  const today = getTodayStr(env.TIMEZONE)
-  logger.info({ today }, 'Verificando lancamentos do dia')
+export async function sendCurrentCalendar(
+  broadcaster: Broadcaster,
+  logger: Logger
+): Promise<void> {
+  const today = getDateInTimezone(env.TIMEZONE)
+  logger.info({ today }, 'Preparando calendario diario de lancamentos')
 
-  const todaysReleases = db
+  const upcoming = db
     .select()
     .from(releases)
-    .where(eq(releases.date, today))
+    .where(gte(releases.date, today))
+    .orderBy(asc(releases.date))
     .all()
 
-  if (todaysReleases.length === 0) {
-    logger.debug({ today }, 'Nenhum lancamento hoje')
+  if (upcoming.length === 0) {
+    logger.debug({ today }, 'Nenhum lancamento futuro para enviar')
     return
   }
 
-  for (const release of todaysReleases) {
-    logger.info({ title: release.title, artist: release.artist }, 'Notificando lancamento')
+  const sent = await broadcaster.sendToEnabledChannels(
+    (lang) => formatReleaseCalendarMessage(lang, upcoming),
+    true,
+    'whatsapp'
+  )
 
-    const sent = broadcaster.sendToEnabledChannels((lang) =>
-      CONTENT[lang].releaseNotification
-        .replace('{{title}}', release.title)
-        .replace('{{artist}}', release.artist),
-      true
-    )
-
-    if (sent === 0) logger.warn('Nenhum canal ativo para notificar')
-
-    // Remove do banco -- ja foi lancado
-    db.delete(releases).where(eq(releases.id, release.id)).run()
-    logger.info({ id: release.id, title: release.title }, 'Release notificado e removido')
+  if (sent === 0) {
+    logger.warn('Nenhum grupo WhatsApp habilitado recebeu o calendario diario')
+    return
   }
-}
 
-// ---------------------------------------------------------------------------
-// Utilitario
-// ---------------------------------------------------------------------------
-
-/** Retorna a data de hoje no formato YYYY-MM-DD no timezone configurado */
-function getTodayStr(timezone: string): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: timezone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date())
+  logger.info(
+    { releases: upcoming.length, sent },
+    'Calendario diario enviado aos grupos WhatsApp'
+  )
 }

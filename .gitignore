@@ -39,6 +39,7 @@ build/
 # o atacante consegue mandar/ler mensagens como se fosse o bot.
 auth/
 auth_info*/
+auth_backup*/
 baileys_auth_info/
 *.session
 

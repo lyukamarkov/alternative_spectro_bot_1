@@ -18,13 +18,18 @@
 
 import { env } from '../../../config/env.js'
 import { CONTENT } from '../../../content/index.js'
-import { getChannelSettings, setChannelEnabled } from '../../../core/channelSettings.js'
+import { formatOperationalTextForPlatform } from '../../../content/platformText.js'
+import {
+  getChannelSettings,
+  setChannelEnabled,
+} from '../../../core/channelSettings.js'
 import type { CommandContext } from '../../../core/commands.js'
 
 export function handleGroup(ctx: CommandContext): void {
-  // Verificacao de permissao: apenas donos
-  if (!ctx.isOwner) {
-    ctx.reply('Only bot owners can use this command.')
+  // Verificacao de permissao: admins e donos
+  const fb = CONTENT[ctx.lang].feedback
+  if (!ctx.isBotAdmin) {
+    ctx.reply(formatOperationalTextForPlatform(fb.adminOnly, ctx.platform))
     return
   }
 
@@ -36,7 +41,6 @@ export function handleGroup(ctx: CommandContext): void {
   }
 
   const enabling = sub === 'on'
-  const fb = CONTENT[ctx.lang].feedback
 
   // Consulta o estado atual do grupo antes de agir
   const existing = getChannelSettings(ctx.platform, ctx.conversationId)
@@ -44,11 +48,13 @@ export function handleGroup(ctx: CommandContext): void {
 
   // Sem mudanca de estado -- avisa e encerra
   if (enabling && alreadyEnabled) {
-    ctx.reply(fb.groupOnAlready)
+    ctx.reply(formatOperationalTextForPlatform(fb.groupOnAlready, ctx.platform))
     return
   }
   if (!enabling && !alreadyEnabled && existing) {
-    ctx.reply(fb.groupOffAlready)
+    ctx.reply(
+      formatOperationalTextForPlatform(fb.groupOffAlready, ctx.platform)
+    )
     return
   }
 
@@ -61,5 +67,10 @@ export function handleGroup(ctx: CommandContext): void {
     updatedBy: ctx.senderId,
   })
 
-  ctx.reply(enabling ? fb.groupOn : fb.groupOff)
+  ctx.reply(
+    formatOperationalTextForPlatform(
+      enabling ? fb.groupOn : fb.groupOff,
+      ctx.platform
+    )
+  )
 }

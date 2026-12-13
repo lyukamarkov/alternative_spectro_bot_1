@@ -21,6 +21,8 @@
 import type { Logger } from 'pino'
 
 import { env } from '../config/env.js'
+import { getHourInTimezone, isHourWithinWindow } from './time.js'
+import type { MediaPayload } from './commands.js'
 
 // ---------------------------------------------------------------------------
 // Tipos
@@ -33,12 +35,22 @@ import { env } from '../config/env.js'
  */
 export interface SendableSocket {
   sendPresenceUpdate(
-    type: 'composing' | 'paused' | 'available',
+    type: 'composing' | 'paused' | 'available' | 'recording',
     jid: string
   ): Promise<void>
   sendMessage(
     jid: string,
-    content: { text: string; mentions?: string[] }
+    content:
+      | { text: string; mentions?: string[] }
+      | { image: Buffer; caption?: string; mentions?: string[] }
+      | { video: Buffer; caption?: string; mentions?: string[] }
+      | { audio: Buffer; mimetype?: string; ptt?: boolean }
+      | {
+          document: Buffer
+          mimetype: string
+          fileName?: string
+          caption?: string
+        }
   ): Promise<unknown>
 }
 
@@ -61,16 +73,11 @@ function sleep(ms: number): Promise<void> {
  * Usado para jobs agendados -- respostas a comandos nunca sao bloqueadas.
  */
 function isWithinActiveHours(): boolean {
-  const now = new Date()
-  const formatter = new Intl.DateTimeFormat('en-US', {
-    hour: 'numeric',
-    hour12: false,
-    timeZone: env.TIMEZONE,
-  })
-  const hour = parseInt(formatter.format(now), 10)
-  return (
-    hour >= env.AUTOMATED_MESSAGES_START_HOUR &&
-    hour < env.AUTOMATED_MESSAGES_END_HOUR
+  const hour = getHourInTimezone(env.TIMEZONE)
+  return isHourWithinWindow(
+    hour,
+    env.AUTOMATED_MESSAGES_START_HOUR,
+    env.AUTOMATED_MESSAGES_END_HOUR
   )
 }
 
@@ -86,10 +93,20 @@ export class OutboundQueue {
    * Cada envio e encadeado ao anterior: so comeca quando o anterior termina.
    * Isso garante serializacao sem precisar de locks ou semaforos.
    */
-  private queue: Promise<void> = Promise.resolve()
+  private queue: Promise<unknown> = Promise.resolve()
+  private readonly sentAt: number[] = []
+  private readonly sentMessageIds = new Set<string>()
 
   constructor(logger: Logger) {
     this.logger = logger.child({ module: 'outbound' })
+  }
+
+  /**
+   * Indica se o ID de mensagem informado foi enviado recentemente por este bot,
+   * evitando loops de auto-resposta em eventos fromMe.
+   */
+  wasSentByBot(messageId?: string | null): boolean {
+    return Boolean(messageId && this.sentMessageIds.has(messageId))
   }
 
   /**
@@ -100,8 +117,15 @@ export class OutboundQueue {
     jid: string,
     text: string,
     automated = false
-  ): void {
-    this.queue = this.queue.then(() => this.execute(sock, jid, text, undefined, automated))
+  ): Promise<boolean> {
+    const task = this.queue.then(() =>
+      this.execute(sock, jid, text, undefined, automated)
+    )
+    this.queue = task.then(
+      () => undefined,
+      () => undefined
+    )
+    return task
   }
 
   /**
@@ -114,8 +138,34 @@ export class OutboundQueue {
     text: string,
     mentions: string[],
     automated = false
-  ): void {
-    this.queue = this.queue.then(() => this.execute(sock, jid, text, mentions, automated))
+  ): Promise<boolean> {
+    const task = this.queue.then(() =>
+      this.execute(sock, jid, text, mentions, automated)
+    )
+    this.queue = task.then(
+      () => undefined,
+      () => undefined
+    )
+    return task
+  }
+
+  /**
+   * Envia uma mensagem com midia (imagem, video, audio ou documento) para um JID.
+   */
+  sendMedia(
+    sock: SendableSocket,
+    jid: string,
+    media: MediaPayload,
+    automated = false
+  ): Promise<boolean> {
+    const task = this.queue.then(() =>
+      this.executeMedia(sock, jid, media, automated)
+    )
+    this.queue = task.then(
+      () => undefined,
+      () => undefined
+    )
+    return task
   }
 
   // -------------------------------------------------------------------------
@@ -128,7 +178,7 @@ export class OutboundQueue {
     text: string,
     mentions: string[] | undefined,
     automated: boolean
-  ): Promise<void> {
+  ): Promise<boolean> {
     try {
       // Envios automaticos (jobs) sao bloqueados fora da janela horaria
       if (automated && !isWithinActiveHours()) {
@@ -136,8 +186,10 @@ export class OutboundQueue {
           { jid },
           'Envio automatico ignorado: fora da janela horaria'
         )
-        return
+        return false
       }
+
+      await this.waitForRateLimit()
 
       // Passo 1: simula "digitando..." por um tempo aleatorio
       const composingMs = randomBetween(
@@ -151,12 +203,10 @@ export class OutboundQueue {
       // Passo 2: envia a mensagem (com ou sem mencoes)
       const content: { text: string; mentions?: string[] } = { text }
       if (mentions && mentions.length > 0) content.mentions = mentions
-      await sock.sendMessage(jid, content)
+      const sent = await sock.sendMessage(jid, content)
+      this.trackSentMessage(sent)
 
-      this.logger.debug(
-        { jid, preview: text.slice(0, 60) },
-        'Mensagem enviada'
-      )
+      this.logger.debug({ jid, preview: text.slice(0, 60) }, 'Mensagem enviada')
 
       // Passo 3: jitter pos-envio -- intervalo aleatorio antes do proximo envio
       const jitterMs = randomBetween(
@@ -164,9 +214,108 @@ export class OutboundQueue {
         env.OUTBOUND_JITTER_MAX_MS
       )
       await sleep(jitterMs)
+      return true
     } catch (err) {
-      // Nunca deixa um erro travar a fila -- loga e continua
+      // Nunca deixa um erro travar a fila -- loga e continua.
       this.logger.error({ err, jid }, 'Erro ao enviar mensagem')
+      return false
+    }
+  }
+
+  private async executeMedia(
+    sock: SendableSocket,
+    jid: string,
+    media: MediaPayload,
+    automated: boolean
+  ): Promise<boolean> {
+    try {
+      if (automated && !isWithinActiveHours()) {
+        this.logger.debug(
+          { jid },
+          'Envio automatico ignorado: fora da janela horaria'
+        )
+        return false
+      }
+
+      await this.waitForRateLimit()
+
+      const composingMs = randomBetween(
+        env.COMPOSING_PRESENCE_MIN_MS,
+        env.COMPOSING_PRESENCE_MAX_MS
+      )
+      const presenceType = media.type === 'audio' ? 'recording' : 'composing'
+      await sock.sendPresenceUpdate(presenceType, jid)
+      await sleep(composingMs)
+      await sock.sendPresenceUpdate('paused', jid)
+
+      let content: Parameters<SendableSocket['sendMessage']>[1]
+      if (media.type === 'image') {
+        content = { image: media.buffer, caption: media.caption }
+      } else if (media.type === 'video') {
+        content = { video: media.buffer, caption: media.caption }
+      } else if (media.type === 'audio') {
+        content = {
+          audio: media.buffer,
+          mimetype: media.mimetype ?? 'audio/mp4',
+          ptt: true,
+        }
+      } else {
+        content = {
+          document: media.buffer,
+          mimetype: media.mimetype ?? 'application/octet-stream',
+          fileName: media.fileName ?? 'file',
+          caption: media.caption,
+        }
+      }
+
+      const sent = await sock.sendMessage(jid, content)
+      this.trackSentMessage(sent)
+      this.logger.debug({ jid, type: media.type }, 'Midia enviada')
+
+      const jitterMs = randomBetween(
+        env.OUTBOUND_JITTER_MIN_MS,
+        env.OUTBOUND_JITTER_MAX_MS
+      )
+      await sleep(jitterMs)
+      return true
+    } catch (err) {
+      this.logger.error({ err, jid, type: media.type }, 'Erro ao enviar midia')
+      return false
+    }
+  }
+
+  private async waitForRateLimit(): Promise<void> {
+    const windowMs = 60_000
+
+    while (true) {
+      const now = Date.now()
+      while (this.sentAt.length > 0 && now - this.sentAt[0]! >= windowMs) {
+        this.sentAt.shift()
+      }
+
+      if (this.sentAt.length < env.RATE_LIMIT_OUTBOUND_PER_MIN) {
+        this.sentAt.push(now)
+        return
+      }
+
+      const waitMs = Math.max(0, windowMs - (now - this.sentAt[0]!))
+      this.logger.debug({ waitMs }, 'Rate limit outbound aguardando')
+      await sleep(waitMs)
+    }
+  }
+
+  private trackSentMessage(sent: unknown): void {
+    const id =
+      sent &&
+      typeof sent === 'object' &&
+      'key' in sent &&
+      (sent as { key?: { id?: unknown } }).key?.id
+    if (typeof id !== 'string' || !id) return
+
+    this.sentMessageIds.add(id)
+    if (this.sentMessageIds.size > 500) {
+      const oldest = this.sentMessageIds.values().next().value
+      if (oldest) this.sentMessageIds.delete(oldest)
     }
   }
 }

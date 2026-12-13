@@ -11,15 +11,29 @@
 import { and, eq } from 'drizzle-orm'
 
 import { CONTENT } from '../../../content/index.js'
+import { formatOperationalTextForPlatform } from '../../../content/platformText.js'
 import type { CommandContext } from '../../../core/commands.js'
 import { db } from '../../../db/index.js'
 import { artists, releases } from '../../../db/schema.js'
 import { env } from '../../../config/env.js'
 import { parseArtistNames } from '../../artists/utils.js'
+import { isReleaseCalendarConfigured } from '../calendarStore.js'
 
 export function handleAddRelease(ctx: CommandContext): void {
   if (!ctx.isBotAdmin) {
-    ctx.reply(CONTENT[ctx.lang].feedback.welcomeNoPermission)
+    ctx.reply(
+      formatOperationalTextForPlatform(
+        CONTENT[ctx.lang].feedback.welcomeNoPermission,
+        ctx.platform
+      )
+    )
+    return
+  }
+
+  if (isReleaseCalendarConfigured()) {
+    ctx.reply(
+      `Releases are managed by the official calendar. Use ${env.BOT_PREFIX}releases update.`
+    )
     return
   }
 
@@ -68,7 +82,11 @@ export function handleAddRelease(ctx: CommandContext): void {
   // Auto-sync: incrementa contador de cada artista no ranking
   const names = parseArtistNames(artist)
   for (const name of names) {
-    const artistRow = db.select().from(artists).where(eq(artists.name, name)).get()
+    const artistRow = db
+      .select()
+      .from(artists)
+      .where(eq(artists.name, name))
+      .get()
     if (artistRow) {
       db.update(artists)
         .set({ releasesCount: artistRow.releasesCount + 1, updatedAt: now })

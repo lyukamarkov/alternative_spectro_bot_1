@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 
-function collectStrings(value: unknown, path: string): Array<{ path: string; text: string }> {
+function collectStrings(
+  value: unknown,
+  path: string
+): Array<{ path: string; text: string }> {
   if (typeof value === 'string') return [{ path, text: value }]
   if (!value || typeof value !== 'object') return []
 
@@ -76,18 +79,39 @@ describe('content visual formatting', () => {
       'rules',
       'welcome',
     ]
-    const slashCommand = new RegExp(`(^|\\s)/(?:${commandNames.join('|')})(?=\\s|\\b)`, 'u')
+    const slashCommand = new RegExp(
+      `(^|\\s)/(?:${commandNames.join('|')})(?=\\s|\\b)`,
+      'u'
+    )
 
     const badLines = entries.flatMap(({ path, text }) =>
       text.split('\n').flatMap((line, index) => {
         if (line.includes('://')) return []
 
-        return slashCommand.test(line)
-          ? [`${path}:${index + 1}: ${line}`]
-          : []
+        return slashCommand.test(line) ? [`${path}:${index + 1}: ${line}`] : []
       })
     )
 
     expect(badLines).toEqual([])
+  })
+
+  it('does not promise behind-the-scenes content in YouTube promo messages', async () => {
+    vi.resetModules()
+    vi.stubEnv('NODE_ENV', 'test')
+    vi.stubEnv('BOT_OWNERS', '5500000000000')
+    vi.stubEnv('BOT_PREFIX', '!')
+    vi.stubEnv('PAIRING_METHOD', 'qr')
+    vi.stubEnv('DISCORD_ENABLED', 'false')
+
+    const { CONTENT } = await import('./index.js')
+    const youtubePromos = [
+      CONTENT.us.promoMessages.youtube_ruz,
+      CONTENT.es.promoMessages.youtube_ruz,
+      CONTENT.br.promoMessages.youtube_ruz,
+    ].join('\n')
+
+    expect(youtubePromos).not.toMatch(
+      /behind-the-scenes|bastidores|detrás de cámaras/iu
+    )
   })
 })

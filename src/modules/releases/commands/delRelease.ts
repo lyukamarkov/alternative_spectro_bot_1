@@ -13,15 +13,29 @@
 import { eq, like } from 'drizzle-orm'
 
 import { CONTENT } from '../../../content/index.js'
+import { formatOperationalTextForPlatform } from '../../../content/platformText.js'
 import type { CommandContext } from '../../../core/commands.js'
 import { db } from '../../../db/index.js'
 import { releases } from '../../../db/schema.js'
 import { env } from '../../../config/env.js'
 import { decrementArtistCounts } from '../../artists/utils.js'
+import { isReleaseCalendarConfigured } from '../calendarStore.js'
 
 export function handleDelRelease(ctx: CommandContext): void {
   if (!ctx.isBotAdmin) {
-    ctx.reply(CONTENT[ctx.lang].feedback.welcomeNoPermission)
+    ctx.reply(
+      formatOperationalTextForPlatform(
+        CONTENT[ctx.lang].feedback.welcomeNoPermission,
+        ctx.platform
+      )
+    )
+    return
+  }
+
+  if (isReleaseCalendarConfigured()) {
+    ctx.reply(
+      `Releases are managed by the official calendar. Use ${env.BOT_PREFIX}releases update.`
+    )
     return
   }
 
@@ -45,6 +59,7 @@ export function handleDelRelease(ctx: CommandContext): void {
       return
     }
     db.delete(releases).where(eq(releases.id, id)).run()
+    decrementArtistCounts(existing.artist)
     ctx.reply(
       fb.releaseDeleted
         .replace('{{title}}', existing.title)
@@ -62,9 +77,14 @@ export function handleDelRelease(ctx: CommandContext): void {
     .all()
 
   // Fallback: busca parcial se nao encontrou exata
-  const rows = matches.length > 0
-    ? matches
-    : db.select().from(releases).where(like(releases.title, `%${input.toUpperCase()}%`)).all()
+  const rows =
+    matches.length > 0
+      ? matches
+      : db
+          .select()
+          .from(releases)
+          .where(like(releases.title, `%${input.toUpperCase()}%`))
+          .all()
 
   if (rows.length === 0) {
     ctx.reply(fb.releaseNotFound.replace('{{id}}', `"${input}"`))

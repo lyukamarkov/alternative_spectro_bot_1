@@ -1,6 +1,6 @@
 {
   "name": "spectro-bot",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Bot oficial multi-canal da Ruz Records para WhatsApp e Discord.",
@@ -14,15 +14,19 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src --ext .ts",
-    "lint:fix": "eslint src --ext .ts --fix",
+    "lint": "eslint \"src/**/*.ts\"",
+    "lint:fix": "eslint \"src/**/*.ts\" --fix",
     "format": "prettier --write \"src/**/*.{ts,json,md}\"",
     "format:check": "prettier --check \"src/**/*.{ts,json,md}\"",
     "test": "vitest",
     "test:run": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "db:reset-activity": "tsx scripts/resetMemberActivity.ts",
+    "gemini:login": "tsx scripts/geminiLogin.ts",
+    "termux:setup": "bash scripts/termux-setup.sh",
+    "termux:start": "bash scripts/termux-start.sh"
   },
   "dependencies": {
     "baileys": "7.0.0-rc13",
@@ -30,6 +34,7 @@
     "discord.js": "^14.26.4",
     "dotenv": "17.4.2",
     "drizzle-orm": "0.45.2",
+    "gemini-web-sdk": "^2.3.0",
     "node-cron": "4.2.1",
     "pino": "10.3.1",
     "pino-pretty": "13.1.3",

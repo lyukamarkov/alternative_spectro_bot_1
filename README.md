@@ -22,6 +22,29 @@ Para habilitar Discord, configure `DISCORD_ENABLED=true`, `DISCORD_TOKEN`, `DISC
 
 Para testar somente Discord sem parear WhatsApp, use `WA_CLIENT=mock`. Depois de convidar o bot ao servidor, ative o canal com `<prefix>channel on`, por exemplo `!channel on` quando `BOT_PREFIX=!`.
 
+## Conteudo Sincronizado do Discord
+
+Com Discord habilitado, donos podem apontar comandos de conteudo para mensagens oficiais do servidor. Use no canal Discord onde esta a mensagem:
+
+```text
+!contentsource set labelrules br <message_id>
+!contentsource sync labelrules br
+!contentsource list
+```
+
+Quando a mensagem-fonte for editada no Discord, o bot atualiza o snapshot no SQLite. WhatsApp recebe a versao limpa da mensagem; Discord recebe a versao original com mencoes/canais.
+
+Para textos que usam nomes como `@Founder`, `@Moderator` ou `#guide-rules`, cadastre aliases uma vez:
+
+```text
+!alias set role Founder | <id_do_cargo_founder>
+!alias set role Moderator | <id_do_cargo_moderator>
+!alias set channel guide-rules | <id_do_canal>
+!alias list
+```
+
+No Discord, o bot transforma esses aliases em mencoes reais. No WhatsApp, o texto continua limpo.
+
 ## Scripts Principais
 
 - `npm run dev`: inicia o bot em modo watch.
@@ -31,10 +54,23 @@ Para testar somente Discord sem parear WhatsApp, use `WA_CLIENT=mock`. Depois de
 - `npm run db:generate`: gera migrations Drizzle.
 - `npm run db:migrate`: aplica migrations pendentes.
 
+## Rodando no Termux (Android)
+
+Alem do PC, o bot tambem pode rodar direto de um celular Android via Termux -- util para manter o bot online sem deixar o computador ligado. E um caminho adicional ao "Como Rodar" acima, nao um substituto:
+
+```bash
+bash scripts/termux-setup.sh
+nano .env
+bash scripts/termux-start.sh
+```
+
+Guia completo, incluindo como manter o bot online 24/7 e troubleshooting, em [docs/termux.md](docs/termux.md).
+
 ## Documentacao
 
 - [Arquitetura](docs/architecture.md)
 - [Guia para agentes e mantenedores](CLAUDE.md)
+- [Rodando no Termux (Android)](docs/termux.md)
 - [Changelog](docs/changelog.md)
 
-Arquivos historicos de briefing e handoff ficam em `archive/project-history/`.
+Arquivos historicos, relatorios, propostas, builds gerados e referencias externas ficam organizados em `archive/`.

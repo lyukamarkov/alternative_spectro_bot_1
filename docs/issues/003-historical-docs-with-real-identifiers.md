@@ -10,7 +10,7 @@ Durante a leitura dos markdowns antigos na raiz do projeto.
 
 ## Status Atual
 
-Mitigado parcialmente. Os arquivos foram movidos para `archive/project-history/`, fora da leitura principal do projeto.
+Mitigado parcialmente. Os arquivos foram movidos para subpastas de `archive/`, fora da leitura principal do projeto.
 
 ## Resolucao Recomendada
 

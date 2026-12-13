@@ -12,17 +12,21 @@ import makeWASocket, {
   fetchLatestBaileysVersion,
   makeCacheableSignalKeyStore,
   useMultiFileAuthState,
+  type proto,
   type WASocket,
 } from 'baileys'
 import type { Logger } from 'pino'
 
 import { OutboundQueue } from '../outbound.js'
 import { jidToPhone } from '../permissions.js'
+import type { MediaPayload } from '../commands.js'
 import type {
+  GroupMemberInfo,
   IncomingMessage,
   MessageHandler,
   ParticipantUpdate,
   ParticipantUpdateHandler,
+  RemoveGroupParticipantResult,
   WaClient,
 } from '../waClient.js'
 
@@ -41,8 +45,8 @@ interface BaileysClientOptions {
 // Constantes
 // ---------------------------------------------------------------------------
 
-const MAX_RECONNECT_ATTEMPTS = 5
 const BASE_RECONNECT_DELAY_MS = 3_000
+const MAX_RECONNECT_DELAY_MS = 60_000
 
 // ---------------------------------------------------------------------------
 // Classe
@@ -62,6 +66,7 @@ export class BaileysClient implements WaClient {
 
   private shouldReconnect = true
   private reconnectAttempts = 0
+  private reconnectTimer: NodeJS.Timeout | null = null
   private pairingCodeSent = false
 
   /**
@@ -108,46 +113,281 @@ export class BaileysClient implements WaClient {
     this.participantHandlers.push(handler)
   }
 
-  sendText(jid: string, text: string, automated = false): void {
+  async sendText(
+    jid: string,
+    text: string,
+    automated = false
+  ): Promise<boolean> {
     if (!this.sock) {
-      this.logger.warn({ jid }, 'sendText chamado sem conexao ativa -- ignorado')
-      return
+      this.logger.warn(
+        { jid },
+        'sendText chamado sem conexao ativa -- ignorado'
+      )
+      return false
     }
-    this.outbound.sendText(this.sock, jid, text, automated)
+    return await this.outbound.sendText(this.sock, jid, text, automated)
   }
 
-  sendMentionText(jid: string, text: string, mentions: string[], automated = false): void {
+  async sendMedia(
+    jid: string,
+    media: MediaPayload,
+    automated = false
+  ): Promise<boolean> {
     if (!this.sock) {
-      this.logger.warn({ jid }, 'sendMentionText chamado sem conexao ativa -- ignorado')
-      return
+      this.logger.warn(
+        { jid, type: media.type },
+        'sendMedia chamado sem conexao ativa -- ignorado'
+      )
+      return false
     }
-    this.outbound.sendMention(this.sock, jid, text, mentions, automated)
+    return await this.outbound.sendMedia(this.sock, jid, media, automated)
+  }
+
+  async sendMentionText(
+    jid: string,
+    text: string,
+    mentions: string[],
+    automated = false
+  ): Promise<boolean> {
+    if (!this.sock) {
+      this.logger.warn(
+        { jid },
+        'sendMentionText chamado sem conexao ativa -- ignorado'
+      )
+      return false
+    }
+    return await this.outbound.sendMention(
+      this.sock,
+      jid,
+      text,
+      mentions,
+      automated
+    )
   }
 
   getDisplayName(jid: string): string | undefined {
     return this.pushNameCache.get(jid)
   }
 
+  isBotJid(jid: string): boolean {
+    const clean = jid.replace(/:\d+@/, '@')
+    if (!clean) return false
+
+    const botIdClean = this.sock?.user?.id?.replace(/:\d+@/, '@')
+    if (botIdClean && clean === botIdClean) return true
+
+    const botLidClean = this.sock?.user?.lid?.replace(/:\d+@/, '@')
+    if (botLidClean && clean === botLidClean) return true
+
+    if (this.botPhone && jidToPhone(clean) === this.botPhone) {
+      return true
+    }
+
+    return false
+  }
+
+  async removeGroupParticipant(
+    groupJid: string,
+    target: { jid?: string; phone?: string }
+  ): Promise<RemoveGroupParticipantResult> {
+    if (!this.sock) {
+      this.logger.warn(
+        { groupJid },
+        'removeGroupParticipant chamado sem conexao ativa'
+      )
+      return { status: 'error' }
+    }
+
+    try {
+      const meta = await this.sock.groupMetadata(groupJid)
+
+      // 1. Identificar se o proprio bot e admin neste grupo
+      const rawBotId = this.sock.user?.id ?? ''
+      const botJidClean = rawBotId ? rawBotId.replace(/:.*@/, '@') : ''
+      const botPhone =
+        this.botPhone ?? (botJidClean ? jidToPhone(botJidClean) : '')
+
+      const botParticipant = meta.participants.find((p) => {
+        const pJidClean = p.id.replace(/:.*@/, '@')
+        if (botJidClean && pJidClean === botJidClean) return true
+        if (botPhone) {
+          const phone =
+            this.resolvePhone(p.id) ||
+            (p.phoneNumber ? jidToPhone(p.phoneNumber) : '')
+          if (phone === botPhone) return true
+        }
+        return false
+      })
+
+      const isBotAdmin =
+        botParticipant?.admin === 'admin' ||
+        botParticipant?.admin === 'superadmin'
+
+      if (!isBotAdmin) {
+        return { status: 'bot_not_admin' }
+      }
+
+      // 2. Localizar o participante alvo
+      const cleanTargetPhone = target.phone
+        ? target.phone.replace(/\D/g, '')
+        : ''
+      const cleanTargetJid = target.jid
+        ? target.jid.replace(/:.*@/, '@')
+        : ''
+
+      let matched = meta.participants.find((p) => {
+        const pJidClean = p.id.replace(/:.*@/, '@')
+        const pLidClean = p.lid ? p.lid.replace(/:.*@/, '@') : ''
+
+        if (
+          cleanTargetJid &&
+          (pJidClean === cleanTargetJid || pLidClean === cleanTargetJid)
+        ) {
+          return true
+        }
+
+        if (cleanTargetPhone) {
+          const resolved =
+            this.resolvePhone(p.id) ||
+            (p.phoneNumber ? jidToPhone(p.phoneNumber) : '')
+          if (
+            resolved === cleanTargetPhone ||
+            resolved.endsWith(cleanTargetPhone) ||
+            cleanTargetPhone.endsWith(resolved)
+          ) {
+            return true
+          }
+        }
+
+        return false
+      })
+
+      if (!matched) {
+        return { status: 'not_in_group' }
+      }
+
+      // 3. Proteger administradores do grupo contra remocao acidental
+      if (matched.admin === 'admin' || matched.admin === 'superadmin') {
+        const resolvedPhone =
+          this.resolvePhone(matched.id) ||
+          (matched.phoneNumber ? jidToPhone(matched.phoneNumber) : '')
+        return {
+          status: 'target_is_admin',
+          targetJid: matched.id,
+          targetPhone: resolvedPhone,
+        }
+      }
+
+      // 4. Executar remocao no Baileys
+      const res = await this.sock.groupParticipantsUpdate(
+        groupJid,
+        [matched.id],
+        'remove'
+      )
+
+      const statusItem = res?.[0]?.status
+      this.logger.info(
+        { groupJid, targetJid: matched.id, statusItem },
+        'Resultado de groupParticipantsUpdate (remove)'
+      )
+
+      const resolvedPhone =
+        this.resolvePhone(matched.id) ||
+        (matched.phoneNumber ? jidToPhone(matched.phoneNumber) : '')
+
+      if (statusItem === '200' || !statusItem) {
+        return {
+          status: 'success',
+          targetJid: matched.id,
+          targetPhone: resolvedPhone,
+        }
+      }
+
+      return { status: 'error' }
+    } catch (err) {
+      this.logger.error(
+        { err, groupJid, target },
+        'Excecao ao remover participante de grupo via Baileys'
+      )
+      return { status: 'error' }
+    }
+  }
+
+  async getGroupParticipants(groupJid: string): Promise<GroupMemberInfo[]> {
+    if (!this.sock) {
+      this.logger.warn(
+        { groupJid },
+        'getGroupParticipants chamado sem conexao ativa'
+      )
+      return []
+    }
+
+    try {
+      const meta = await this.sock.groupMetadata(groupJid)
+      return meta.participants.map((p) => ({
+        id: p.id,
+        phoneNumber: p.phoneNumber,
+        lid: p.lid,
+        admin: p.admin,
+      }))
+    } catch (err) {
+      this.logger.error(
+        { err, groupJid },
+        'Erro ao obter participantes do grupo via Baileys'
+      )
+      return []
+    }
+  }
+
+  async deleteMessage(
+    groupJid: string,
+    key: proto.IMessageKey
+  ): Promise<boolean> {
+    if (!this.sock) {
+      this.logger.warn({ groupJid }, 'deleteMessage chamado sem conexao ativa')
+      return false
+    }
+
+    try {
+      await this.sock.sendMessage(groupJid, { delete: key })
+      this.logger.info(
+        { groupJid, keyId: key.id },
+        'Mensagem apagada no WhatsApp com sucesso'
+      )
+      return true
+    } catch (err) {
+      this.logger.error(
+        { err, groupJid, key },
+        'Erro ao deletar mensagem no WhatsApp via Baileys'
+      )
+      return false
+    }
+  }
+
   resolvePhone(jid: string): string {
     if (!jid) return ''
     if (jid.endsWith('@lid')) {
       return (
-        this.lidToPhone.get(jid)
-        ?? this.lidToPhone.get(jid.replace(/:\d+@lid$/, '@lid'))
-        ?? ''
+        this.lidToPhone.get(jid) ??
+        this.lidToPhone.get(jid.replace(/:\d+@lid$/, '@lid')) ??
+        ''
       )
     }
     return jidToPhone(jid)
   }
 
-  async resolvePhoneAsync(groupJid: string, senderJid: string): Promise<string> {
+  async resolvePhoneAsync(
+    groupJid: string,
+    senderJid: string
+  ): Promise<string> {
     const cached = this.resolvePhone(senderJid)
     if (cached) return cached
     if (!this.sock) return ''
     if (!senderJid.endsWith('@lid')) return ''
 
     try {
-      const pnJid = await this.sock.signalRepository.lidMapping.getPNForLID(senderJid)
+      const pnJid =
+        await this.sock.signalRepository.lidMapping.getPNForLID(senderJid)
       if (pnJid) {
         const phone = jidToPhone(pnJid)
         if (phone) {
@@ -160,6 +400,10 @@ export class BaileysClient implements WaClient {
         { err, senderJid },
         'signalRepository.lidMapping.getPNForLID falhou -- usando fallback groupMetadata'
       )
+    }
+
+    if (!groupJid.endsWith('@g.us')) {
+      return this.resolvePhone(senderJid)
     }
 
     try {
@@ -181,20 +425,31 @@ export class BaileysClient implements WaClient {
 
       return this.resolvePhone(senderJid)
     } catch (err) {
-      this.logger.warn({ err, groupJid, senderJid }, 'groupMetadata fallback falhou')
+      this.logger.warn(
+        { err, groupJid, senderJid },
+        'groupMetadata fallback falhou'
+      )
       return ''
     }
   }
 
   async disconnect(): Promise<void> {
     this.shouldReconnect = false
-    if (this.sock) {
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer)
+      this.reconnectTimer = null
+    }
+
+    const socket = this.sock
+    this.sock = null
+    if (socket) {
       try {
-        await this.sock.logout()
+        // end() fecha o transporte sem revogar a sessao vinculada.
+        // logout() exigiria um novo pareamento em toda parada controlada.
+        await socket.end(undefined)
       } catch {
-        // logout pode falhar se ja estiver desconectado
+        // O socket pode ja ter sido fechado pelo servidor.
       }
-      this.sock = null
     }
     this.logger.info('Desconectado do WhatsApp')
   }
@@ -220,11 +475,11 @@ export class BaileysClient implements WaClient {
       } catch {
         this.logger.warn(
           'Nao foi possivel buscar a versao mais recente do WA. ' +
-          'Usando versao embutida como fallback.'
+            'Usando versao embutida como fallback.'
         )
       }
 
-      this.sock = makeWASocket({
+      const socket = makeWASocket({
         version,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         logger: this.logger.child({ module: 'baileys-internal' }) as any,
@@ -237,10 +492,14 @@ export class BaileysClient implements WaClient {
         printQRInTerminal: false,
         syncFullHistory: false,
       })
+      this.sock = socket
 
-      this.sock.ev.process(async (events) => {
+      socket.ev.process(async (events) => {
+        // Eventos de uma conexao antiga nao podem alterar o estado atual.
+        if (this.sock !== socket) return
+
         if (events['connection.update']) {
-          await this.handleConnectionUpdate(events['connection.update'])
+          await this.handleConnectionUpdate(events['connection.update'], socket)
         }
 
         if (events['creds.update']) {
@@ -252,8 +511,8 @@ export class BaileysClient implements WaClient {
           for (const contact of events['contacts.upsert']) {
             const lid = contact.lid
             const phoneJid =
-              contact.phoneNumber
-              ?? (contact.id?.endsWith('@s.whatsapp.net') ? contact.id : undefined)
+              contact.phoneNumber ??
+              (contact.id?.endsWith('@s.whatsapp.net') ? contact.id : undefined)
             if (lid && phoneJid) {
               const phone = jidToPhone(phoneJid)
               if (phone) this.cacheLid(lid, phone)
@@ -266,9 +525,13 @@ export class BaileysClient implements WaClient {
           const { messages, type } = events['messages.upsert']
           if (type === 'notify') {
             for (const msg of messages) {
-              // Captura o nome de exibicao do remetente para o cache de adeus
-              if (msg.key.participant && msg.pushName) {
-                this.pushNameCache.set(msg.key.participant, msg.pushName)
+              if (msg.key.fromMe && this.outbound.wasSentByBot(msg.key.id)) {
+                continue
+              }
+              // Captura o nome de exibicao do remetente para o cache
+              const cacheJid = msg.key.participant ?? msg.key.remoteJid
+              if (cacheJid && msg.pushName) {
+                this.pushNameCache.set(cacheJid, msg.pushName)
               }
               await this.dispatchMessage(msg)
             }
@@ -311,8 +574,11 @@ export class BaileysClient implements WaClient {
       lastDisconnect: { error: unknown; date: Date }
       qr?: string
       isNewLogin?: boolean
-    }>
+    }>,
+    socket: WASocket
   ): Promise<void> {
+    if (this.sock !== socket) return
+
     const { connection, lastDisconnect, qr } = update
 
     if (qr !== undefined && !this.sock?.authState.creds.registered) {
@@ -333,10 +599,15 @@ export class BaileysClient implements WaClient {
 
     if (connection === 'close') {
       const statusCode = (
-        lastDisconnect?.error as { output?: { statusCode?: number } } | undefined
+        lastDisconnect?.error as
+          | { output?: { statusCode?: number } }
+          | undefined
       )?.output?.statusCode
 
       const isLoggedOut = statusCode === DisconnectReason.loggedOut
+
+      // Nunca tenta enviar por um socket que ja foi fechado.
+      this.sock = null
 
       if (isLoggedOut) {
         this.shouldReconnect = false
@@ -356,27 +627,31 @@ export class BaileysClient implements WaClient {
         return
       }
 
-      if (this.shouldReconnect && this.reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
-        this.reconnectAttempts++
-        const delayMs = BASE_RECONNECT_DELAY_MS * Math.pow(2, this.reconnectAttempts - 1)
-        this.logger.warn(
-          `Conexao encerrada (codigo ${statusCode ?? '?'}). ` +
-          `Reconectando em ${delayMs / 1_000}s ` +
-          `(tentativa ${this.reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})...`
-        )
-        setTimeout(() => void this.initSocket(), delayMs)
-      } else if (this.shouldReconnect) {
-        const message = `Nao foi possivel reconectar apos ${MAX_RECONNECT_ATTEMPTS} tentativas. Reinicie o bot.`
-        this.logger.error(message)
-
-        if (this.isFirstConnection) {
-          this.isFirstConnection = false
-          this.connectReject?.(new Error(message))
-          this.connectResolve = null
-          this.connectReject = null
-        }
+      if (this.shouldReconnect) {
+        this.scheduleReconnect(statusCode)
       }
     }
+  }
+
+  private scheduleReconnect(statusCode: number | undefined): void {
+    if (this.reconnectTimer || !this.shouldReconnect) return
+
+    this.reconnectAttempts++
+    const exponent = Math.min(this.reconnectAttempts - 1, 5)
+    const delayMs = Math.min(
+      MAX_RECONNECT_DELAY_MS,
+      BASE_RECONNECT_DELAY_MS * Math.pow(2, exponent)
+    )
+
+    this.logger.warn(
+      `Conexao encerrada (codigo ${statusCode ?? '?'}). ` +
+        `Reconectando em ${delayMs / 1_000}s ` +
+        `(tentativa ${this.reconnectAttempts})...`
+    )
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null
+      void this.initSocket()
+    }, delayMs)
   }
 
   // -------------------------------------------------------------------------
@@ -388,7 +663,9 @@ export class BaileysClient implements WaClient {
 
     if (this.pairingMethod === 'code') {
       if (!this.botPhone) {
-        this.logger.error('BOT_PHONE nao definido -- nao e possivel solicitar codigo de pareamento')
+        this.logger.error(
+          'BOT_PHONE nao definido -- nao e possivel solicitar codigo de pareamento'
+        )
         return
       }
 
@@ -432,12 +709,17 @@ export class BaileysClient implements WaClient {
     }
   }
 
-  private async dispatchParticipantUpdate(update: ParticipantUpdate): Promise<void> {
+  private async dispatchParticipantUpdate(
+    update: ParticipantUpdate
+  ): Promise<void> {
     for (const handler of this.participantHandlers) {
       try {
         await handler(update)
       } catch (err) {
-        this.logger.error({ err, update }, 'Erro nao tratado em handler de participante')
+        this.logger.error(
+          { err, update },
+          'Erro nao tratado em handler de participante'
+        )
       }
     }
   }

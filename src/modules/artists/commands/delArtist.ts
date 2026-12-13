@@ -8,6 +8,7 @@
 import { eq } from 'drizzle-orm'
 
 import { CONTENT } from '../../../content/index.js'
+import { formatOperationalTextForPlatform } from '../../../content/platformText.js'
 import type { CommandContext } from '../../../core/commands.js'
 import { db } from '../../../db/index.js'
 import { artists } from '../../../db/schema.js'
@@ -15,7 +16,12 @@ import { env } from '../../../config/env.js'
 
 export function handleDelArtist(ctx: CommandContext): void {
   if (!ctx.isBotAdmin) {
-    ctx.reply(CONTENT[ctx.lang].feedback.welcomeNoPermission)
+    ctx.reply(
+      formatOperationalTextForPlatform(
+        CONTENT[ctx.lang].feedback.welcomeNoPermission,
+        ctx.platform
+      )
+    )
     return
   }
 

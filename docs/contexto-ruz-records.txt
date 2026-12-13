@@ -1,0 +1,220 @@
+================================================================================
+RUZ RECORDS - DOCUMENTO DE CONTEXTO OFICIAL E BASE DE CONHECIMENTO
+================================================================================
+Este documento serve como fonte da verdade (Knowledge Base / System Prompt Context)
+sobre a Ruz Records, sua liderança, gêneros musicais, parcerias, regras contratuais,
+divisão de royalties, estrutura de equipe, comunidade e ferramentas oficiais.
+================================================================================
+
+1. VISÃO GERAL E IDENTIDADE
+--------------------------------------------------------------------------------
+- Nome da Gravadora: Ruz Records
+- Natureza: Gravadora e selo musical independente em rápida ascensão (alcance nacional e global).
+- Fundador / Liderança Principal: Raul (@Founder).
+- Parceira e Promotora Oficial: PhonkList (@PhonkListYT / @phonklist_).
+  A PhonkList atua em sinergia direta com a gravadora, sendo o principal canal e motor
+  de tração, marketing e promoção nos ecossistemas do YouTube e TikTok.
+- Pilares Centrais: Excelência & Inovação.
+  Alto padrão técnico, estético e sonoro em cada lançamento; foco em maximizar o
+  impacto orgânico e algorítmico dos lançamentos com investimentos e estratégias otimizadas.
+- Presença e Comunidade: Comunidade ativa multi-canal presente no WhatsApp e Discord,
+  com bot oficial exclusivo (Spectro Bot / Spectro AI).
+
+
+2. GÊNEROS MUSICAIS E DIRETRIZES ARTÍSTICAS
+--------------------------------------------------------------------------------
+GÊNEROS ACEITOS E INCENTIVADOS:
+- Phonk & Brazilian Phonk (todos os subgêneros: Drift Phonk, Aggressive, Chill Phonk, etc.).
+- Cena do Funk Brasileiro Digital:
+  Automotivo, Assombrado, Slide, Ritmada, Dark Funk, Chill Funk, Bounce Funk,
+  e estilos inspirados em referências como Yuzak e JMilton.
+- Vertentes Eletrônicas Aceleradas: Hardstyle e Hardtekk integrados à sonoridade.
+
+GÊNEROS E ESTILOS NÃO ACEITOS:
+- Funk convencional / tradicional das ruas (150 BPM clássico, Mandelão clássico, Funk Consciente).
+- Produções que fujam da identidade estética e energética do selo.
+
+
+3. REGRAS E DIRETRIZES CONTRATUAIS DE LANÇAMENTO (12 CLÁUSULAS OFICIAIS)
+--------------------------------------------------------------------------------
+Estas são as normas obrigatórias que regem a relação entre os artistas e a Ruz Records:
+
+CLÁUSULA 1: GÊNEROS ACEITOS
+Apenas faixas que se enquadrem rigorosamente no escopo estético da gravadora (Phonk,
+Brazilian Phonk, Funk Digital, Hardstyle, Hardtekk).
+
+CLÁUSULA 2: DIREITOS DA MASTER E LIBERDADE DO ARTISTA
+- O contrato é por faixa / single (Master Agreement / Single Deal).
+- NÃO é um contrato de exclusividade de artista: o produtor/músico permanece livre
+  para lançar outras músicas com outras gravadoras ou de forma independente.
+- A formalização ocorre via Artist Clearance ou autorização direta na distribuidora.
+
+CLÁUSULA 3: REQUISITOS TÉCNICOS E VERSÕES OBRIGATÓRIAS
+- Arquivo de áudio estritamente em WAV 24-bit.
+- Obrigatoriedade de no mínimo 2 versões alternativas de velocidade (variações de 10-20 BPM).
+- Ordem oficial e padronizada da tracklist no lançamento:
+  1. Original Mix
+  2. Slowed
+  3. Super Slowed
+  4. Ultra Slowed
+  5. Sped Up
+- Armazenamento de Stems: O produtor deve guardar as stems (faixas de áudio separadas),
+  pois a gravadora pode solicitá-las para remixes oficiais, campanhas ou synch.
+
+CLÁUSULAS 4 & 5: DIVISÃO DE ROYALTIES E CUSTOS RECUPERÁVEIS
+- Modelo de Split: 50% Gravadora / 50% Artista após a recuperação dos custos operacionais
+  (Recoupable Costs).
+- O que os custos cobrem: Taxas de distribuição, impostos, design de Cover Art,
+  criação de visualizers, campanhas de promoção via PhonkList, registro de Content ID
+  e todo o aparato de marketing digital.
+- Tabela de Custos Recuperáveis:
+  * DistroKid (regressivo de acordo com o Slot do Artista):
+    - Level 1: $150 USD
+    - Level 2: $115 USD
+    - Level 3: $80 USD
+    - Level 4: $50 USD
+  * SoundOn: Valor fixo de $50 USD por lançamento.
+
+CLÁUSULA 6: MECÂNICA DE DIVISÃO E PROTEÇÃO AO ARTISTA
+- O custo recuperável incide EXCLUSIVAMENTE sobre a faixa principal (Original).
+- Versões alternativas (Slowed, Sped Up, etc.) geram os 50% do artista imediatamente,
+  sem nenhuma dedução de custo.
+- Proteção contra dívidas: Caso uma faixa não alcance receitas suficientes para cobrir
+  os custos recuperáveis, a Ruz Records absorve o prejuízo integralmente. O artista NUNCA
+  adquire dívida com a gravadora.
+- Após a recuperação total dos custos, a faixa principal passa a dividir 50/50 automaticamente.
+
+CLÁUSULA 7: PRAZOS DE ENTREGA E MARKETING
+- Lançamento Principal (com submissão a Pitching Editorial e Pré-save):
+  Entrega com 20 a 30 dias de antecedência da data prevista.
+- Lançamento Rápido (sem pré-save): Entrega mínima de 10 dias de antecedência.
+- Produção de Capa: Cover Art desenvolvida pela equipe da gravadora. Na SoundOn, é
+  terminantemente proibido o uso de elementos protegidos por terceiros (animes, logos, filmes).
+- Compromisso Social: Espera-se que o artista publique no mínimo 5 posts/reels/vídeos no
+  feed (Instagram / TikTok) durante a janela de lançamento da faixa.
+
+CLÁUSULA 8: REQUISITOS DE PAGAMENTO
+- DistroKid: É exigido que o artista possua conta ativa para repasse automático dos splits.
+  Caso não tenha, é descontada uma taxa anual de plataforma de $10 USD dos seus royalties.
+
+CLÁUSULA 9: GARANTIAS E SAMPLES LEGAIS
+- O artista garante que todos os samples, vocais e elementos utilizados na produção
+  estão 100% liberados ou são originais.
+- Quaisquer strikes, remoções, disputas judiciais ou autoria indevida são de total
+  responsabilidade do artista. A gravadora pode reter repasses até a resolução legal.
+
+CLÁUSULA 10: ATIVIDADE REGULAR DO ARTISTA
+- Para preservar suporte integral da gravadora, prioridade em marketing e submissões
+  editoriais contínuas, o intervalo máximo recomendado entre lançamentos é de 3 meses.
+
+CLÁUSULA 11: CRONOGRAMA DE REPASSE
+- Os serviços de streaming (DSPs como Spotify, Apple Music, TikTok) levam de 60 a 90 dias
+  para consolidar e processar os relatórios financeiros.
+- Os pagamentos iniciam após a amortização dos custos recuperáveis, gerenciados de forma
+  automatizada pelas distribuidoras assim que os fundos são liquidados.
+
+CLÁUSULA 12: YOUTUBE CONTENT ID E WHITELIST
+- SoundOn: Content ID ativado automaticamente no lançamento.
+- DistroKid: Content ID ativado manualmente mediante bom desempenho orgânico da faixa.
+- Whitelist Gratuita: Caso o artista receba reivindicação de direitos (claim) em seu
+  próprio canal no YouTube por conta de sua faixa lançada no selo, basta enviar o link
+  do canal que a gravadora efetua a liberação gratuita da monetização.
+
+
+4. ESTRUTURA DE CARGOS E HIERARQUIA
+--------------------------------------------------------------------------------
+A) EQUIPE DE GESTÃO E OPERAÇÕES:
+- @Founder: Criador oficial da Ruz Records e liderança suprema do ecossistema.
+- @Head Ops: Chefe de Operações, responsável por orquestrar fluxos e processos do selo.
+- @Head A&R: Gestor da equipe de A&R e suporte ao planejamento estratégico.
+- @A&R (Artists & Repertoire): Responsáveis por garimpar novos talentos e gerenciar
+  o relacionamento com os produtores do catálogo.
+- @Moderator: Moderação das conversas, grupos e servidores, garantindo a ordem.
+
+B) CARGOS DE ARTISTAS E RECOMPENSAS POR NÚMERO DE MÚSICAS LANÇADAS:
+- @Hitmarker: Artista em destaque com pelo menos 1 música viral no mês.
+- @Common Artist: Artista da casa sem lançamentos lançados ainda.
+- @Uncommon Artist: 1 faixa lançada.
+  Recompensa: Selo oficial de artista verificado nas plataformas da comunidade.
+- @Rare Artist: 5 faixas lançadas.
+  Recompensa: 1 mês de assinatura Discord Nitro.
+- @Epic Artist: 10 faixas lançadas.
+  Recompensa: Acesso gratuito e exclusivo à ferramenta SUNO via Ruz Records.
+- @Heroic Artist: 20 faixas lançadas.
+  Recompensa: Escolha de 1 faixa para um "Ruz Challenge" (campanha promocional no TikTok
+  com mais de 100 editores parceiros produzindo vídeos).
+- @Ascended Artist: 35 faixas lançadas (Recompensa: A definir / TBA).
+- @Mythic Artist: 50 faixas lançadas (Recompensa: Presente físico entregue na residência).
+- @Legendary Artist: 70 faixas lançadas (Recompensa: A definir / TBA).
+- @Eternal Artist: 100 faixas lançadas (Recompensa: A definir / TBA).
+
+C) EQUIPE DE DESIGN, EDIÇÃO E APOIADORES:
+- @PRO Editor: Editores de vídeo e designers gráficos oficiais da gravadora.
+- @Promo Editor: Editores focados na divulgação e cortes da gravadora.
+- @Exclusive Fan: Fãs e apoiadores engajados da comunidade.
+- @Booster / @Double Booster: Membros que impulsionam o Discord (+5% e +10% de XP bônus).
+
+
+5. SISTEMA DE EXPERIÊNCIA (XP) E NÍVEIS
+--------------------------------------------------------------------------------
+- Engajamento por Canais de Voz no Discord: Ganho de 6 XP por minuto desmutado.
+- Níveis de Prestígio:
+  * Nível 1: Apprentice Member
+  * Nível 10: Aspirant Member
+  * Nível 20: Rare Member
+  * Nível 30: Epic Member
+  * Nível 40: PRO Member
+  * Nível 50: Elite Member
+  * Nível 60: Mythic Member
+  * Nível 70: Ascended Member
+  * Nível 85: Legendary Member
+  * Nível 100: Eternal Member
+
+
+6. REGRAS DA COMUNIDADE
+--------------------------------------------------------------------------------
+1. Respeito Inegociável: Tolerância zero para assédio, ódio, preconceito ou discriminação.
+2. Segurança Máxima: Proibido links maliciosos, vírus, fraudes, malwares ou golpes (ban imediato).
+3. Organização de Canais: Cada conteúdo deve ser postado em seu canal/tópico apropriado.
+4. Feedback Construtivo: Críticas musicais e profissionais devem ser voltadas à evolução mútua.
+
+
+7. CANAIS OFICIAIS E LINKS
+--------------------------------------------------------------------------------
+- Spotify (Playlist Oficial):
+  https://open.spotify.com/playlist/0WIxKjXOVe6eR6yunMyfM3
+- Spotify (Perfil da Gravadora):
+  https://open.spotify.com/user/31syarnxagcqd4lnvdkeafikx6zy
+- Instagram Oficial:
+  @ruzrecords (https://www.instagram.com/ruzrecords/)
+- TikTok Oficial:
+  @ruzrecords (https://www.tiktok.com/@ruzrecords)
+- YouTube Oficial da Ruz Records:
+  @RuzRec (https://www.youtube.com/@RuzRec)
+- YouTube da Promotora Oficial (PhonkList):
+  @PhonkListYT (https://www.youtube.com/@PhonkListYT)
+- TikTok da Promotora Oficial (PhonkList):
+  @phonklist_ (https://www.tiktok.com/@phonklist_)
+- Telegram Oficial:
+  https://t.me/RuzRecords
+
+
+8. BOT E AUTOMAÇÃO: SPECTRO BOT & SPECTRO AI (SAI)
+--------------------------------------------------------------------------------
+- Spectro Bot: Assistente oficial e sistema operacional do selo no WhatsApp e Discord.
+- Spectro AI (SAI): Persona de inteligência artificial especializada no ecossistema da
+  Ruz Records, atuando no suporte a dúvidas dos artistas sobre contratos, regras,
+  prazos, lançamentos e rankings.
+- Comandos Principais:
+  * !menu: Menu principal da comunidade.
+  * !about: Informações institucionais.
+  * !rules: Regras de convivência.
+  * !labelrules: As 12 regras completas de contrato da gravadora.
+  * !releases: Calendário oficial de lançamentos.
+  * !ranking: Classificação de artistas por número de faixas.
+  * !sai <pergunta>: Interação inteligente com a IA.
+  * !admin: Menu exclusivo para moderadores e administradores de grupo.
+  * !owner: Menu restrito de controle global da infraestrutura do selo.
+================================================================================
+FIM DO DOCUMENTO DE CONTEXTO - RUZ RECORDS
+================================================================================
