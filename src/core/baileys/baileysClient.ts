@@ -28,6 +28,7 @@ import type {
   ParticipantUpdateHandler,
   RemoveGroupParticipantResult,
   WaClient,
+  WhatsAppCheckResult,
 } from '../waClient.js'
 
 // ---------------------------------------------------------------------------
@@ -184,6 +185,32 @@ export class BaileysClient implements WaClient {
     }
 
     return false
+  }
+
+  async checkWhatsAppNumber(phone: string): Promise<WhatsAppCheckResult> {
+    if (!this.sock) {
+      return { status: 'error', reason: 'WhatsApp socket not connected' }
+    }
+
+    const clean = phone.replace(/\D/g, '')
+    if (!clean) {
+      return { status: 'not_found' }
+    }
+
+    try {
+      const results = await this.sock.onWhatsApp(clean)
+      const match = Array.isArray(results) ? results[0] : undefined
+      if (match?.exists && match.jid) {
+        return { status: 'exists', jid: match.jid }
+      }
+      return { status: 'not_found' }
+    } catch (err) {
+      this.logger.warn({ err, phone: clean }, 'Falha ao validar numero via onWhatsApp')
+      return {
+        status: 'error',
+        reason: err instanceof Error ? err.message : String(err),
+      }
+    }
   }
 
   async removeGroupParticipant(

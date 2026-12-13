@@ -18,6 +18,7 @@ import { recordMessageActivity } from './modules/groups/services/activityTracker
 import { moderateWhatsAppMessage } from './modules/moderation/services/messageModerator.js'
 import { registerCommands } from './modules/registerCommands.js'
 import { SpectroAiService } from './modules/ai/spectroAiService.js'
+import { OutreachService } from './modules/outreach/services/outreachService.js'
 
 import { startAiSessionCleaner } from './scheduler/aiSessionCleaner.js'
 import { startReleaseCalendarSender } from './scheduler/releaseNotifier.js'
@@ -64,10 +65,13 @@ async function main(): Promise<void> {
   const broadcaster = new Broadcaster(broadcastClients, logger)
   const router = new Router(logger)
   const spectroAiService = new SpectroAiService({ logger })
+  const outreachService = new OutreachService({ waClient, logger })
+  outreachService.recoverInterruptedCampaigns()
   registerCommands(router, {
     broadcaster,
     contentSync,
     discordClient,
+    outreachService,
     spectroAiService,
     waClient,
   })

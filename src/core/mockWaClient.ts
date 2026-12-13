@@ -16,6 +16,7 @@ import type {
   ParticipantUpdateHandler,
   RemoveGroupParticipantResult,
   WaClient,
+  WhatsAppCheckResult,
 } from './waClient.js'
 
 interface MockWaClientOptions {
@@ -133,6 +134,21 @@ export class MockWaClient implements WaClient {
     this.logger.info({ groupJid, key }, 'Mock deleteMessage')
     this.deletedMessages.push({ groupJid, key })
     return true
+  }
+
+  mockCheckResult?:
+    | WhatsAppCheckResult
+    | ((phone: string) => WhatsAppCheckResult | Promise<WhatsAppCheckResult>)
+
+  async checkWhatsAppNumber(phone: string): Promise<WhatsAppCheckResult> {
+    if (this.mockCheckResult) {
+      return typeof this.mockCheckResult === 'function'
+        ? await this.mockCheckResult(phone)
+        : this.mockCheckResult
+    }
+    const clean = phone.replace(/\D/g, '')
+    if (!clean) return { status: 'not_found' }
+    return { status: 'exists', jid: `${clean}@s.whatsapp.net` }
   }
 
   async emitMessage(msg: IncomingMessage): Promise<void> {

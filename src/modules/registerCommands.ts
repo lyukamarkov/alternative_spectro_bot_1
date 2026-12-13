@@ -11,6 +11,7 @@ import type { DiscordContentSync } from '../content/discordSync.js'
 import type { DiscordClient } from '../core/discord/discordClient.js'
 import type { WaClient } from '../core/waClient.js'
 import type { SpectroAiService } from './ai/spectroAiService.js'
+import type { OutreachService } from './outreach/services/outreachService.js'
 
 // Artists
 import { handleAddArtist } from './artists/commands/addArtist.js'
@@ -61,7 +62,8 @@ import {
   handleStrikes,
 } from './moderation/commands/strikes.js'
 
-// Promo
+// Promo & Outreach
+import { createDivulgarCommand } from './outreach/commands/divulgar.js'
 import { handlePromo } from './promo/commands/promo.js'
 
 // Platform
@@ -77,6 +79,7 @@ export interface RegisterCommandServices {
   broadcaster?: Broadcaster | null
   contentSync?: DiscordContentSync | null
   discordClient?: DiscordClient | null
+  outreachService?: OutreachService | null
   spectroAiService?: SpectroAiService | null
   waClient?: WaClient | null
 }
@@ -105,6 +108,13 @@ export function registerCommands(
   router.register('clearstrikes', handleClearStrikes)
   router.register('clearstrike', handleClearStrikes)
   router.register('promo', handlePromo)
+  if (services.outreachService) {
+    const handleOutreach = createDivulgarCommand(services.outreachService)
+    router.register('outreach', handleOutreach)
+    router.register('divulgar', handleOutreach)
+    router.register('divulgacao', handleOutreach)
+    router.register('divulgação', handleOutreach)
+  }
   router.register('alias', createAliasCommand(services.discordClient ?? null))
   router.register(
     'contentsource',

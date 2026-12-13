@@ -301,4 +301,52 @@ describe('Router platform-level filtering', () => {
     await router.handle(visitorDm, mockWaClient)
     expect(saiCalls).toHaveLength(2)
   })
+
+  it('normaliza atalhos !outreach61/!divulgar61/!divulgacao61 mantendo texto bruto e liberando para dono em chat desabilitado', async () => {
+    const { Router, logger } = await loadRouterModules()
+    const router = new Router(logger)
+
+    const calls: Array<{ args: string[]; text: string; isOwner: boolean }> = []
+    router.register('outreach', (ctx) => {
+      calls.push({ args: ctx.args, text: ctx.text, isOwner: ctx.isOwner })
+    })
+
+    const mockWaClient = {
+      resolvePhoneAsync: async (_chat: string, sender: string) =>
+        sender.split('@')[0] ?? '',
+      getDisplayName: () => undefined,
+      sendText: async () => true,
+      sendMedia: async () => true,
+    } as unknown as WaClient
+
+    await router.handle(
+      {
+        key: { remoteJid: '5511999990000@s.whatsapp.net', fromMe: false },
+        message: { conversation: '!outreach61 Olá\nMundo' },
+      } as unknown as IncomingMessage,
+      mockWaClient
+    )
+
+    await router.handle(
+      {
+        key: { remoteJid: '5511999990000@s.whatsapp.net', fromMe: false },
+        message: { conversation: '!divulgacao62 Teste Goias' },
+      } as unknown as IncomingMessage,
+      mockWaClient
+    )
+
+    // Visitante em PV nao habilitado continua bloqueado no router
+    await router.handle(
+      {
+        key: { remoteJid: '5511777776666@s.whatsapp.net', fromMe: false },
+        message: { conversation: '!outreach61 bloqueado' },
+      } as unknown as IncomingMessage,
+      mockWaClient
+    )
+
+    expect(calls).toEqual([
+      { args: ['61', 'Olá', 'Mundo'], text: '!outreach61 Olá\nMundo', isOwner: true },
+      { args: ['62', 'Teste', 'Goias'], text: '!divulgacao62 Teste Goias', isOwner: true },
+    ])
+  })
 })

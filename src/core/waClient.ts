@@ -74,7 +74,16 @@ export interface WaClient {
    * Apaga uma mensagem do WhatsApp para todos no grupo.
    */
   deleteMessage(groupJid: string, key: proto.IMessageKey): Promise<boolean>
+  /**
+   * Verifica se um numero de telefone possui conta ativa no WhatsApp.
+   */
+  checkWhatsAppNumber?(phone: string): Promise<WhatsAppCheckResult>
 }
+
+export type WhatsAppCheckResult =
+  | { status: 'exists'; jid: string }
+  | { status: 'not_found' }
+  | { status: 'error'; reason: string }
 
 export interface GroupMemberInfo {
   id: string

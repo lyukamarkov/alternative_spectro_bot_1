@@ -223,6 +223,9 @@ export const CONTENT: Record<
       `*${env.BOT_PREFIX}autossai on/off/status* - Reply automatically without prefix in DMs and mentions\n` +
       `*${env.BOT_PREFIX}ai accounts* / *${env.BOT_PREFIX}ai use <name>* - Switch Gemini account\n` +
       `*${env.BOT_PREFIX}ai sessions* / *reset* / *block* / *unblock* - Manage chat memories\n\n` +
+      `*WhatsApp Outreach by DDD*\n` +
+      `*${env.BOT_PREFIX}outreach <ddd> <message>* - Run random DDD outreach campaign\n` +
+      `*${env.BOT_PREFIX}outreach status/count/mode/delay/ddds/stop* - Configure and monitor outreach\n\n` +
       `*Discord Content & Mentions*\n` +
       `*${env.BOT_PREFIX}contentsource list/set/sync/off* - Sync dynamic Discord messages\n` +
       `*${env.BOT_PREFIX}alias list/set/del/preview* - Map roles, channels, and user tags\n` +
@@ -657,6 +660,9 @@ export const CONTENT: Record<
       `*${env.BOT_PREFIX}autossai on/off/status* - Responder sin prefijo en privado y menciones en grupos\n` +
       `*${env.BOT_PREFIX}ai accounts* / *${env.BOT_PREFIX}ai use <nombre>* - Cambiar cuenta Gemini\n` +
       `*${env.BOT_PREFIX}ai sessions* / *reset* / *block* / *unblock* - Administrar chats\n\n` +
+      `*Divulgación por DDD en WhatsApp*\n` +
+      `*${env.BOT_PREFIX}outreach <ddd> <mensaje>* - Iniciar campaña aleatoria por DDD\n` +
+      `*${env.BOT_PREFIX}outreach status/count/mode/delay/ddds/stop* - Configurar y monitorear campañas\n\n` +
       `*Discord - Contenido & Menciones*\n` +
       `*${env.BOT_PREFIX}contentsource list/set/sync/off* - Sincronizar mensajes oficiales de Discord\n` +
       `*${env.BOT_PREFIX}alias list/set/del/preview* - Mapear roles, canales y etiquetas\n` +
@@ -1100,6 +1106,9 @@ export const CONTENT: Record<
       `*${env.BOT_PREFIX}autossai on/off/status* - Responder sem prefixo no PV e mencoes em grupos\n` +
       `*${env.BOT_PREFIX}ai accounts* / *${env.BOT_PREFIX}ai use <nome>* - Trocar conta Gemini\n` +
       `*${env.BOT_PREFIX}ai sessions* / *reset* / *block* / *unblock* - Administrar chats\n\n` +
+      `*Divulgação por DDD no WhatsApp*\n` +
+      `*${env.BOT_PREFIX}outreach <ddd> <mensagem>* - Iniciar campanha aleatória por DDD\n` +
+      `*${env.BOT_PREFIX}outreach status/count/mode/delay/ddds/stop* - Configurar e monitorar campanhas\n\n` +
       `*Discord - Conteúdo & Menções*\n` +
       `*${env.BOT_PREFIX}contentsource list/set/sync/off* - Sincronizar mensagens oficiais do Discord\n` +
       `*${env.BOT_PREFIX}alias list/set/del/preview* - Mapear cargos, canais e menções\n` +

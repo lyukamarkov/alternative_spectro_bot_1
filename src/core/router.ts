@@ -109,10 +109,17 @@ export class Router {
     const parts = hasPrefix
       ? text.slice(env.BOT_PREFIX.length).trim().split(/\s+/)
       : [incoming.implicitCommand!, ...text.trim().split(/\s+/).filter(Boolean)]
-    const command = parts[0]?.toLowerCase() ?? ''
-    const args = parts.slice(1)
+    let command = parts[0]?.toLowerCase() ?? ''
+    let args = parts.slice(1)
 
     if (!command) return
+
+    const outreachShortcut =
+      /^(?:outreach|divulga(?:r|c[aã]o|ç[aã]o))(\d{2})$/i.exec(command)
+    if (outreachShortcut) {
+      command = 'outreach'
+      args = [outreachShortcut[1]!, ...args]
+    }
 
     const rateLimitKey = `${incoming.platform}:${incoming.senderId}`
     if (this.rateLimiter.isBlocked(rateLimitKey)) {
@@ -143,6 +150,11 @@ export class Router {
       command === 'autosai'
     const isSaiCommand = command === 'sai'
     const isAiAdminCommand = command === 'ai'
+    const isOutreachCommand =
+      command === 'outreach' ||
+      command === 'divulgar' ||
+      command === 'divulgacao' ||
+      command === 'divulgação'
 
     // Se a plataforma estiver desativada globalmente (off), SOMENTE donos e admins
     // autorizados recebem resposta do bot. Membros comuns sao ignorados.
@@ -160,7 +172,8 @@ export class Router {
         ((isChannelCommand ||
           isPlatformCommand ||
           isOpenSaiCommand ||
-          isAiAdminCommand) &&
+          isAiAdminCommand ||
+          isOutreachCommand) &&
           senderIsOwner) ||
         (isSaiCommand && (isOpenSaiEnabled() || senderIsOwner))
 

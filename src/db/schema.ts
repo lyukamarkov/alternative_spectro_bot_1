@@ -9,6 +9,7 @@
  */
 
 import {
+  index,
   integer,
   sqliteTable,
   text,
@@ -532,4 +533,74 @@ export const aiChatSessions = sqliteTable(
 
 export type AiChatSession = typeof aiChatSessions.$inferSelect
 export type NewAiChatSession = typeof aiChatSessions.$inferInsert
+
+// ---------------------------------------------------------------------------
+// Tabela: outreach_numbers
+//
+// Registra todos os numeros sorteados e validados pelo modulo de divulgacao,
+// garantindo persistencia de unicidade por telefone e por JID para nunca repetir.
+// ---------------------------------------------------------------------------
+
+export const outreachNumbers = sqliteTable(
+  'outreach_numbers',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    phone: text('phone').notNull(),
+    ddd: text('ddd').notNull(),
+    jid: text('jid'),
+    status: text('status', {
+      enum: ['valid_sent', 'invalid', 'send_failed'],
+    }).notNull(),
+    campaignId: integer('campaign_id'),
+    checkedAt: integer('checked_at', { mode: 'timestamp' }).notNull(),
+    sentAt: integer('sent_at', { mode: 'timestamp' }),
+  },
+  (table) => [
+    uniqueIndex('outreach_numbers_phone_unique').on(table.phone),
+    uniqueIndex('outreach_numbers_jid_unique').on(table.jid),
+    index('outreach_numbers_ddd_idx').on(table.ddd),
+    index('outreach_numbers_status_idx').on(table.status),
+  ]
+)
+
+export type OutreachNumber = typeof outreachNumbers.$inferSelect
+export type NewOutreachNumber = typeof outreachNumbers.$inferInsert
+
+// ---------------------------------------------------------------------------
+// Tabela: outreach_campaigns
+//
+// Historico e auditoria das campanhas de divulgacao por DDD.
+// ---------------------------------------------------------------------------
+
+export const outreachCampaigns = sqliteTable('outreach_campaigns', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  ddd: text('ddd').notNull(),
+  mode: text('mode', { enum: ['validos', 'tentativas'] }).notNull(),
+  targetCount: integer('target_count').notNull(),
+  maxAttempts: integer('max_attempts').notNull(),
+  messagePreview: text('message_preview').notNull(),
+  attemptsCount: integer('attempts_count').notNull().default(0),
+  validCount: integer('valid_count').notNull().default(0),
+  invalidCount: integer('invalid_count').notNull().default(0),
+  sentCount: integer('sent_count').notNull().default(0),
+  failedCount: integer('failed_count').notNull().default(0),
+  status: text('status', {
+    enum: ['running', 'completed', 'stopped', 'failed', 'interrupted'],
+  }).notNull(),
+  stopReason: text('stop_reason', {
+    enum: [
+      'target_reached',
+      'max_attempts',
+      'owner_stopped',
+      'consecutive_errors',
+      'interrupted_on_restart',
+    ],
+  }),
+  requestedBy: text('requested_by').notNull(),
+  startedAt: integer('started_at', { mode: 'timestamp' }).notNull(),
+  finishedAt: integer('finished_at', { mode: 'timestamp' }),
+})
+
+export type OutreachCampaign = typeof outreachCampaigns.$inferSelect
+export type NewOutreachCampaign = typeof outreachCampaigns.$inferInsert
 
