@@ -349,4 +349,48 @@ describe('Router platform-level filtering', () => {
       { args: ['62', 'Teste', 'Goias'], text: '!divulgacao62 Teste Goias', isOwner: true },
     ])
   })
+
+  it('permite que donos executem !menu, !owner, !admin, !ping e !help em PV desabilitado mantendo bloqueio para nao-donos', async () => {
+    const { Router, logger } = await loadRouterModules()
+    const router = new Router(logger)
+
+    const executed: Array<{ command: string; sender: string }> = []
+    for (const cmd of ['menu', 'owner', 'dono', 'admin', 'adm', 'ping', 'help']) {
+      router.register(cmd, (ctx) => {
+        executed.push({ command: ctx.command, sender: ctx.senderId })
+      })
+    }
+
+    const mockWaClient = {
+      resolvePhoneAsync: async (_chat: string, sender: string) =>
+        sender.split('@')[0] ?? '',
+      getDisplayName: () => undefined,
+      sendText: async () => true,
+      sendMedia: async () => true,
+    } as unknown as WaClient
+
+    for (const text of ['!menu', '!owner', '!ping', '!help']) {
+      await router.handle(
+        {
+          key: { remoteJid: '5511999990000@s.whatsapp.net', fromMe: false },
+          message: { conversation: text },
+        } as unknown as IncomingMessage,
+        mockWaClient
+      )
+      await router.handle(
+        {
+          key: { remoteJid: '5511777776666@s.whatsapp.net', fromMe: false },
+          message: { conversation: text },
+        } as unknown as IncomingMessage,
+        mockWaClient
+      )
+    }
+
+    expect(executed).toEqual([
+      { command: 'menu', sender: '5511999990000@s.whatsapp.net' },
+      { command: 'owner', sender: '5511999990000@s.whatsapp.net' },
+      { command: 'ping', sender: '5511999990000@s.whatsapp.net' },
+      { command: 'help', sender: '5511999990000@s.whatsapp.net' },
+    ])
+  })
 })

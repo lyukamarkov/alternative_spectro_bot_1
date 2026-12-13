@@ -155,6 +155,14 @@ export class Router {
       command === 'divulgar' ||
       command === 'divulgacao' ||
       command === 'divulgação'
+    const isOwnerDmUtilityCommand =
+      command === 'menu' ||
+      command === 'owner' ||
+      command === 'dono' ||
+      command === 'admin' ||
+      command === 'adm' ||
+      command === 'ping' ||
+      command === 'help'
 
     // Se a plataforma estiver desativada globalmente (off), SOMENTE donos e admins
     // autorizados recebem resposta do bot. Membros comuns sao ignorados.
@@ -173,7 +181,8 @@ export class Router {
           isPlatformCommand ||
           isOpenSaiCommand ||
           isAiAdminCommand ||
-          isOutreachCommand) &&
+          isOutreachCommand ||
+          isOwnerDmUtilityCommand) &&
           senderIsOwner) ||
         (isSaiCommand && (isOpenSaiEnabled() || senderIsOwner))
 
